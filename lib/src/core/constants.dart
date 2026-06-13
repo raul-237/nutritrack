@@ -1,11 +1,3 @@
-import 'dart:io';
-
-// ── API ──────────────────────────────────────────────────────────────────────
-String get apiBaseUrl {
-  if (Platform.isAndroid) return 'http://10.0.2.2:5000/api';
-  return 'http://localhost:5000/api';
-}
-
 // ── Routes ───────────────────────────────────────────────────────────────────
 const String kRouteLanguage = '/language';
 const String kRouteLogin = '/login';
@@ -16,6 +8,7 @@ const String kRouteAddMeal = '/add-meal';
 const String kRouteMealSummary = '/meal-summary';
 const String kRouteJournal = '/journal';
 const String kRouteProfile = '/profile';
+const String kRoutePlan = '/plan';
 
 // ── Nutritional labels ───────────────────────────────────────────────────────
 const Map<String, String> kMealTypeLabels = {

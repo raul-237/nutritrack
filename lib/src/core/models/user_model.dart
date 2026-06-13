@@ -1,5 +1,5 @@
 class UserModel {
-  final int id;
+  final String id; // Firebase UID
   final String email;
   final String name;
   final int? age;
@@ -33,46 +33,42 @@ class UserModel {
     this.profileComplete = false,
   });
 
-  factory UserModel.fromJson(Map<String, dynamic> json) {
-    List<String> parseRestrictions(dynamic raw) {
-      if (raw == null) return [];
-      if (raw is List) return raw.cast<String>();
-      if (raw is String) {
-        try {
-          final list = (raw.replaceAll("'", '"'));
-          // simple JSON parse
-          return list
-              .replaceAll('[', '')
-              .replaceAll(']', '')
-              .split(',')
-              .map((e) => e.trim().replaceAll('"', ''))
-              .where((e) => e.isNotEmpty)
-              .toList();
-        } catch (_) {
-          return [];
-        }
-      }
-      return [];
-    }
-
+  factory UserModel.fromFirestore(String uid, Map<String, dynamic> data) {
     return UserModel(
-      id: json['id'] as int,
-      email: json['email'] as String,
-      name: json['name'] as String,
-      age: json['age'] as int?,
-      sex: json['sex'] as String?,
-      weight: (json['weight'] as num?)?.toDouble(),
-      height: (json['height'] as num?)?.toDouble(),
-      activityLevel: json['activity_level'] as String?,
-      goal: json['goal'] as String?,
-      restrictions: parseRestrictions(json['restrictions']),
-      dailyCalories: (json['daily_calories'] as num?)?.toDouble(),
-      proteinTarget: (json['protein_target'] as num?)?.toDouble(),
-      carbsTarget: (json['carbs_target'] as num?)?.toDouble(),
-      fatTarget: (json['fat_target'] as num?)?.toDouble(),
-      profileComplete: json['profile_complete'] as bool? ?? false,
+      id:             uid,
+      email:          data['email'] as String? ?? '',
+      name:           data['name']  as String? ?? '',
+      age:            data['age']   as int?,
+      sex:            data['sex']   as String?,
+      weight:         (data['weight']  as num?)?.toDouble(),
+      height:         (data['height']  as num?)?.toDouble(),
+      activityLevel:  data['activity_level'] as String?,
+      goal:           data['goal']           as String?,
+      restrictions:   (data['restrictions'] as List?)?.cast<String>() ?? [],
+      dailyCalories:  (data['daily_calories']  as num?)?.toDouble(),
+      proteinTarget:  (data['protein_target']  as num?)?.toDouble(),
+      carbsTarget:    (data['carbs_target']    as num?)?.toDouble(),
+      fatTarget:      (data['fat_target']      as num?)?.toDouble(),
+      profileComplete: data['profile_complete'] as bool? ?? false,
     );
   }
+
+  Map<String, dynamic> toFirestore() => {
+    'email':            email,
+    'name':             name,
+    if (age != null)           'age':            age,
+    if (sex != null)           'sex':            sex,
+    if (weight != null)        'weight':         weight,
+    if (height != null)        'height':         height,
+    if (activityLevel != null) 'activity_level': activityLevel,
+    if (goal != null)          'goal':           goal,
+    'restrictions':     restrictions,
+    if (dailyCalories != null) 'daily_calories': dailyCalories,
+    if (proteinTarget != null) 'protein_target': proteinTarget,
+    if (carbsTarget != null)   'carbs_target':   carbsTarget,
+    if (fatTarget != null)     'fat_target':     fatTarget,
+    'profile_complete': profileComplete,
+  };
 
   UserModel copyWith({
     String? name,
@@ -90,20 +86,20 @@ class UserModel {
     bool? profileComplete,
   }) {
     return UserModel(
-      id: id,
-      email: email,
-      name: name ?? this.name,
-      age: age ?? this.age,
-      sex: sex ?? this.sex,
-      weight: weight ?? this.weight,
-      height: height ?? this.height,
-      activityLevel: activityLevel ?? this.activityLevel,
-      goal: goal ?? this.goal,
-      restrictions: restrictions ?? this.restrictions,
-      dailyCalories: dailyCalories ?? this.dailyCalories,
-      proteinTarget: proteinTarget ?? this.proteinTarget,
-      carbsTarget: carbsTarget ?? this.carbsTarget,
-      fatTarget: fatTarget ?? this.fatTarget,
+      id:             id,
+      email:          email,
+      name:           name           ?? this.name,
+      age:            age            ?? this.age,
+      sex:            sex            ?? this.sex,
+      weight:         weight         ?? this.weight,
+      height:         height         ?? this.height,
+      activityLevel:  activityLevel  ?? this.activityLevel,
+      goal:           goal           ?? this.goal,
+      restrictions:   restrictions   ?? this.restrictions,
+      dailyCalories:  dailyCalories  ?? this.dailyCalories,
+      proteinTarget:  proteinTarget  ?? this.proteinTarget,
+      carbsTarget:    carbsTarget    ?? this.carbsTarget,
+      fatTarget:      fatTarget      ?? this.fatTarget,
       profileComplete: profileComplete ?? this.profileComplete,
     );
   }

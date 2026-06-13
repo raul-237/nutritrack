@@ -14,6 +14,38 @@ class _MealItem {
   _MealItem({required this.food, this.quantity = 100});
 }
 
+// Category chips shown in the filter row (null = "Tous")
+const _kCategories = [
+  null,
+  'Plats camerounais',
+  'Féculents locaux',
+  'Protéines locales',
+  'Légumes locaux',
+  'Fruits locaux',
+  'Petit-déjeuner',
+  'Céréales',
+  'Protéines',
+  'Légumes',
+  'Laitiers',
+  'Boissons',
+  'Matières grasses',
+];
+
+const _kCategoryIcons = {
+  'Plats camerounais': '🍽',
+  'Féculents locaux':  '🌽',
+  'Protéines locales': '🐟',
+  'Légumes locaux':    '🥬',
+  'Fruits locaux':     '🍌',
+  'Petit-déjeuner':    '🍳',
+  'Céréales':          '🌾',
+  'Protéines':         '🥩',
+  'Légumes':           '🥦',
+  'Laitiers':          '🥛',
+  'Boissons':          '💧',
+  'Matières grasses':  '🫙',
+};
+
 class AddMealPage extends StatefulWidget {
   const AddMealPage({super.key});
 
@@ -25,6 +57,7 @@ class _AddMealPageState extends State<AddMealPage> {
   String _mealType = 'lunch';
   final List<_MealItem> _items = [];
   final _searchCtrl = TextEditingController();
+  String? _selectedCategory;
   bool _saving = false;
 
   double get _totalCalories =>
@@ -50,6 +83,35 @@ class _AddMealPageState extends State<AddMealPage> {
     super.dispose();
   }
 
+  // Filter the loaded foods by category and search query, client-side.
+  List<FoodModel> _filtered(List<FoodModel> all) {
+    final q = _searchCtrl.text.toLowerCase().trim();
+    return all.where((f) {
+      final matchCat = _selectedCategory == null ||
+          f.category == _selectedCategory;
+      final matchQ = q.isEmpty ||
+          _normalize(f.name).contains(_normalize(q)) ||
+          _normalize(f.category).contains(_normalize(q));
+      return matchCat && matchQ;
+    }).toList()
+      // Show local / Cameroonian foods first
+      ..sort((a, b) {
+        if (a.isLocal && !b.isLocal) return -1;
+        if (!a.isLocal && b.isLocal) return 1;
+        return a.name.compareTo(b.name);
+      });
+  }
+
+  /// Removes accents for fuzzy matching.
+  String _normalize(String s) =>
+      s.toLowerCase()
+          .replaceAll(RegExp(r'[éèêë]'), 'e')
+          .replaceAll(RegExp(r'[àâä]'), 'a')
+          .replaceAll(RegExp(r'[îï]'), 'i')
+          .replaceAll(RegExp(r'[ôö]'), 'o')
+          .replaceAll(RegExp(r'[ùûü]'), 'u')
+          .replaceAll(RegExp(r'[ç]'), 'c');
+
   IconData _mealIcon(String type) {
     switch (type) {
       case 'breakfast': return Icons.wb_sunny_outlined;
@@ -70,9 +132,15 @@ class _AddMealPageState extends State<AddMealPage> {
     final meal = await context.read<NutritionProvider>().saveMeal(
       mealType: _mealType,
       date: today,
-      items: _items
-          .map((i) => {'food_id': i.food.id, 'quantity_g': i.quantity})
-          .toList(),
+      items: _items.map((i) => {
+        'food_id':           i.food.id,
+        'food_name':         i.food.name,
+        'quantity_g':        i.quantity,
+        'calories_per_100g': i.food.caloriesPer100g,
+        'proteins_per_100g': i.food.proteinsPer100g,
+        'carbs_per_100g':    i.food.carbsPer100g,
+        'fats_per_100g':     i.food.fatsPer100g,
+      }).toList(),
     );
     if (!mounted) return;
     setState(() => _saving = false);
@@ -123,6 +191,7 @@ class _AddMealPageState extends State<AddMealPage> {
           _buildMealTypeSelector(),
           if (_items.isNotEmpty) _buildLiveSummary(),
           _buildSearchBar(),
+          _buildCategoryChips(),
           Expanded(child: _buildContent()),
         ],
       ),
@@ -148,8 +217,7 @@ class _AddMealPageState extends State<AddMealPage> {
                     color: selected ? AppColors.primary : Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color:
-                          selected ? AppColors.primary : AppColors.divider,
+                      color: selected ? AppColors.primary : AppColors.divider,
                     ),
                   ),
                   child: Column(
@@ -195,8 +263,7 @@ class _AddMealPageState extends State<AddMealPage> {
           AppColors.primaryLight.withValues(alpha: 0.04),
         ]),
         borderRadius: BorderRadius.circular(14),
-        border:
-            Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -219,11 +286,11 @@ class _AddMealPageState extends State<AddMealPage> {
 
   Widget _buildSearchBar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: TextField(
         controller: _searchCtrl,
         decoration: InputDecoration(
-          hintText: 'Rechercher un aliment...',
+          hintText: 'Rechercher : ndolé, tilapia, plantain…',
           prefixIcon:
               const Icon(Icons.search_rounded, color: AppColors.primary),
           suffixIcon: _searchCtrl.text.isNotEmpty
@@ -231,7 +298,6 @@ class _AddMealPageState extends State<AddMealPage> {
                   icon: const Icon(Icons.clear_rounded),
                   onPressed: () {
                     _searchCtrl.clear();
-                    context.read<NutritionProvider>().loadAllFoods();
                     setState(() {});
                   })
               : null,
@@ -240,11 +306,63 @@ class _AddMealPageState extends State<AddMealPage> {
         ),
         onChanged: (q) {
           setState(() {});
-          if (q.isEmpty) {
-            context.read<NutritionProvider>().loadAllFoods();
-          } else if (q.length >= 2) {
+          // Trigger server search only for long queries when no results locally
+          if (q.length >= 2) {
             context.read<NutritionProvider>().searchFoods(q);
+          } else if (q.isEmpty) {
+            context.read<NutritionProvider>().loadAllFoods();
           }
+        },
+      ),
+    );
+  }
+
+  Widget _buildCategoryChips() {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        itemCount: _kCategories.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 6),
+        itemBuilder: (ctx, i) {
+          final cat = _kCategories[i];
+          final selected = _selectedCategory == cat;
+          final label = cat == null
+              ? 'Tous'
+              : '${_kCategoryIcons[cat] ?? ''} $cat';
+          return GestureDetector(
+            onTap: () => setState(() => _selectedCategory = cat),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: selected
+                    ? AppColors.primary
+                    : AppColors.surface,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: selected
+                      ? AppColors.primary
+                      : AppColors.divider,
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: selected
+                        ? FontWeight.w700
+                        : FontWeight.normal,
+                    color: selected
+                        ? Colors.white
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          );
         },
       ),
     );
@@ -261,8 +379,7 @@ class _AddMealPageState extends State<AddMealPage> {
           return Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Container(
-                width: 64,
-                height: 64,
+                width: 64, height: 64,
                 decoration: BoxDecoration(
                   color: AppColors.divider,
                   borderRadius: BorderRadius.circular(20),
@@ -272,8 +389,7 @@ class _AddMealPageState extends State<AddMealPage> {
               ),
               const SizedBox(height: 16),
               Text(nutrition.searchError!,
-                  style:
-                      const TextStyle(color: AppColors.textSecondary)),
+                  style: const TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: () => nutrition.loadAllFoods(),
@@ -285,6 +401,8 @@ class _AddMealPageState extends State<AddMealPage> {
             ]),
           );
         }
+
+        final foods = _filtered(nutrition.searchResults);
 
         return DefaultTabController(
           length: 2,
@@ -305,9 +423,9 @@ class _AddMealPageState extends State<AddMealPage> {
                 ),
               Expanded(
                 child: _items.isEmpty
-                    ? _buildFoodList(nutrition)
+                    ? _buildFoodList(foods)
                     : TabBarView(children: [
-                        _buildFoodList(nutrition),
+                        _buildFoodList(foods),
                         _buildSelectedItems(),
                       ]),
               ),
@@ -318,14 +436,12 @@ class _AddMealPageState extends State<AddMealPage> {
     );
   }
 
-  Widget _buildFoodList(NutritionProvider nutrition) {
-    final foods = nutrition.searchResults;
+  Widget _buildFoodList(List<FoodModel> foods) {
     if (foods.isEmpty) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 56, height: 56,
             decoration: BoxDecoration(
               color: AppColors.divider,
               borderRadius: BorderRadius.circular(16),
@@ -372,22 +488,19 @@ class _AddMealPageState extends State<AddMealPage> {
                     horizontal: 14, vertical: 12),
                 child: Row(children: [
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: 40, height: 40,
                     decoration: BoxDecoration(
                       color: food.isLocal
                           ? AppColors.primary.withValues(alpha: 0.1)
                           : AppColors.divider,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(
-                      food.isLocal
-                          ? Icons.eco_outlined
-                          : Icons.restaurant_outlined,
-                      color: food.isLocal
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
-                      size: 20,
+                    child: Center(
+                      child: Text(
+                        _kCategoryIcons[food.category] ??
+                            (food.isLocal ? '🍽' : '🍴'),
+                        style: const TextStyle(fontSize: 18),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -401,29 +514,39 @@ class _AddMealPageState extends State<AddMealPage> {
                                   fontWeight: FontWeight.w600)),
                           const SizedBox(height: 2),
                           Text(
-                            '${food.caloriesPer100g.toStringAsFixed(0)} kcal/100g · ${food.category}',
+                            '${food.caloriesPer100g.toStringAsFixed(0)} kcal/100g'
+                            '  ·  ${food.category}',
                             style: const TextStyle(
                                 fontSize: 11,
                                 color: AppColors.textSecondary),
                           ),
+                          if (food.description.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                food.description,
+                                style: const TextStyle(
+                                    fontSize: 10,
+                                    color: AppColors.textSecondary),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                         ]),
                   ),
                   const SizedBox(width: 8),
                   alreadyAdded
                       ? Container(
-                          width: 32,
-                          height: 32,
+                          width: 32, height: 32,
                           decoration: BoxDecoration(
-                            color:
-                                AppColors.primary.withValues(alpha: 0.1),
+                            color: AppColors.primary.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(Icons.check_rounded,
                               color: AppColors.primary, size: 18),
                         )
                       : Container(
-                          width: 32,
-                          height: 32,
+                          width: 32, height: 32,
                           decoration: BoxDecoration(
                             color: AppColors.primary,
                             borderRadius: BorderRadius.circular(10),
@@ -436,8 +559,8 @@ class _AddMealPageState extends State<AddMealPage> {
             ),
           ),
         )
-            .animate(delay: Duration(milliseconds: 30 * i))
-            .fade(duration: 250.ms)
+            .animate(delay: Duration(milliseconds: 25 * i))
+            .fade(duration: 200.ms)
             .slideX(begin: 0.04, end: 0);
       },
     );
@@ -468,8 +591,7 @@ class _AddMealPageState extends State<AddMealPage> {
                   horizontal: 14, vertical: 10),
               child: Row(children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 44, height: 44,
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
@@ -566,11 +688,17 @@ class _AddMealPageState extends State<AddMealPage> {
   }
 
   void _showAddQuantityDialog(FoodModel food, {int? existingIndex}) {
+    final defaultQty = existingIndex != null
+        ? _items[existingIndex].quantity
+        : food.typicalServingG;
+
     final ctrl = TextEditingController(
-      text: existingIndex != null
-          ? _items[existingIndex].quantity.toStringAsFixed(0)
-          : '100',
+      text: defaultQty.toStringAsFixed(0),
     );
+
+    // Quick portion presets (contextual)
+    final List<int> presets = _portionPresets(food);
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -580,11 +708,22 @@ class _AddMealPageState extends State<AddMealPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(food.name,
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.w700)),
+            Row(children: [
+              Text(
+                _kCategoryIcons[food.category] ??
+                    (food.isLocal ? '🍽' : '🍴'),
+                style: const TextStyle(fontSize: 22),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(food.name,
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.w700)),
+              ),
+            ]),
+            const SizedBox(height: 2),
             Text(
-              '${food.caloriesPer100g.toStringAsFixed(0)} kcal / 100g',
+              '${food.caloriesPer100g.toStringAsFixed(0)} kcal / 100 g',
               style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 12,
@@ -607,6 +746,26 @@ class _AddMealPageState extends State<AddMealPage> {
               autofocus: true,
             ),
             const SizedBox(height: 10),
+            // Quick portion presets
+            Wrap(
+              spacing: 6,
+              children: presets.map((g) => GestureDetector(
+                onTap: () => ctrl.text = '$g',
+                child: Chip(
+                  label: Text('${g}g',
+                      style: const TextStyle(fontSize: 11)),
+                  backgroundColor:
+                      AppColors.primary.withValues(alpha: 0.08),
+                  side: BorderSide(
+                      color: AppColors.primary.withValues(alpha: 0.3)),
+                  padding: EdgeInsets.zero,
+                  materialTapTargetSize:
+                      MaterialTapTargetSize.shrinkWrap,
+                ),
+              )).toList(),
+            ),
+            const SizedBox(height: 10),
+            // Live macro preview
             ValueListenableBuilder<TextEditingValue>(
               valueListenable: ctrl,
               builder: (context, val, child) {
@@ -663,6 +822,20 @@ class _AddMealPageState extends State<AddMealPage> {
         ],
       ),
     );
+  }
+
+  List<int> _portionPresets(FoodModel food) {
+    final cat = food.category;
+    if (cat == 'Plats camerounais') return [200, 300, 400, 500];
+    if (cat == 'Féculents locaux') return [150, 250, 350];
+    if (cat == 'Protéines locales' || cat == 'Protéines') return [100, 150, 200];
+    if (cat == 'Légumes locaux' || cat == 'Légumes') return [80, 150, 200];
+    if (cat == 'Fruits locaux' || cat == 'Fruits') return [100, 150, 200];
+    if (cat == 'Petit-déjeuner') return [150, 250, 350];
+    if (cat == 'Boissons') return [150, 250, 350];
+    if (cat == 'Céréales') return [150, 200, 300];
+    if (cat == 'Matières grasses') return [5, 10, 15];
+    return [100, 200, 300];
   }
 }
 

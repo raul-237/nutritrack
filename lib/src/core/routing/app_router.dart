@@ -13,6 +13,7 @@ import '../../features/meals/add_meal_page.dart';
 import '../../features/meals/meal_summary_page.dart';
 import '../../features/journal/journal_page.dart';
 import '../../features/profile/profile_page.dart';
+import '../../features/plan/meal_plan_page.dart';
 import '../../features/main_scaffold.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -77,11 +78,8 @@ GoRouter buildRouter(
       ),
       GoRoute(
         path: kRouteMealSummary,
-        builder: (context, state) {
-          final mealId = state.uri.queryParameters['id'];
-          return MealSummaryPage(
-              mealId: mealId != null ? int.tryParse(mealId) : null);
-        },
+        builder: (context, state) => MealSummaryPage(
+            mealId: state.uri.queryParameters['id']),
       ),
       GoRoute(
         path: kRouteAddMeal,
@@ -103,6 +101,10 @@ GoRouter buildRouter(
           GoRoute(
             path: kRouteProfile,
             builder: (_, state) => const ProfilePage(),
+          ),
+          GoRoute(
+            path: kRoutePlan,
+            builder: (_, state) => const MealPlanPage(),
           ),
         ],
       ),

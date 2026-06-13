@@ -30,12 +30,25 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    final auth = context.read<AuthProvider>();
-    final ok = await auth.login(_emailCtrl.text.trim(), _passCtrl.text);
+    final auth   = context.read<AuthProvider>();
+    final router = GoRouter.of(context);
+    final ok     = await auth.login(_emailCtrl.text.trim(), _passCtrl.text);
     if (!mounted) return;
-    if (ok) {
-      context.go(auth.isProfileComplete ? kRouteDashboard : kRouteProfileSetup);
-    }
+    if (ok) router.go(auth.isProfileComplete ? kRouteDashboard : kRouteProfileSetup);
+  }
+
+  void _showPhoneSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _PhoneAuthSheet(
+        onSuccess: (isProfileComplete) {
+          Navigator.pop(context);
+          context.go(isProfileComplete ? kRouteDashboard : kRouteProfileSetup);
+        },
+      ),
+    );
   }
 
   @override
@@ -176,6 +189,54 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 24),
 
+                // ── Divider ───────────────────────────────────────────────────
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  child: Row(children: [
+                    Expanded(child: Divider(color: Colors.white.withValues(alpha: 0.12))),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('OU',
+                          style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.35),
+                              fontSize: 11,
+                              letterSpacing: 1.5)),
+                    ),
+                    Expanded(child: Divider(color: Colors.white.withValues(alpha: 0.12))),
+                  ]),
+                ).animate(delay: 450.ms).fade(),
+
+                // ── Social buttons ────────────────────────────────────────────
+                _SocialButton(
+                  icon: 'G',
+                  label: 'Continuer avec Google',
+                  onTap: () async {
+                    final auth     = context.read<AuthProvider>();
+                    final router   = GoRouter.of(context);
+                    final scaffold = ScaffoldMessenger.of(context);
+                    final ok       = await auth.signInWithGoogle();
+                    if (!mounted) return;
+                    if (ok) {
+                      router.go(auth.isProfileComplete
+                          ? kRouteDashboard
+                          : kRouteProfileSetup);
+                    } else if (auth.error != null) {
+                      scaffold.showSnackBar(
+                          SnackBar(content: Text(auth.error!)));
+                    }
+                  },
+                ).animate(delay: 490.ms).fade().slideY(begin: 0.15, end: 0),
+
+                const SizedBox(height: 10),
+
+                _SocialButton(
+                  icon: '📱',
+                  label: 'Continuer avec le téléphone',
+                  onTap: () => _showPhoneSheet(context),
+                ).animate(delay: 530.ms).fade().slideY(begin: 0.15, end: 0),
+
+                const SizedBox(height: 20),
+
                 // ── Register link ─────────────────────────────────────────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -187,7 +248,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: const Text('Créer un compte'),
                     ),
                   ],
-                ).animate(delay: 500.ms).fade(),
+                ).animate(delay: 570.ms).fade(),
 
                 const SizedBox(height: 40),
               ],
@@ -642,5 +703,236 @@ class _ErrorBanner extends StatelessWidget {
         ),
       ]),
     ).animate().shake(duration: 400.ms);
+  }
+}
+
+// ── Social sign-in button ─────────────────────────────────────────────────────
+
+class _SocialButton extends StatelessWidget {
+  final String icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _SocialButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 52,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(icon,
+                style: const TextStyle(fontSize: 18),
+                textScaler: TextScaler.noScaling),
+            const SizedBox(width: 10),
+            Text(
+              label,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Phone authentication bottom sheet ────────────────────────────────────────
+
+class _PhoneAuthSheet extends StatefulWidget {
+  final void Function(bool isProfileComplete) onSuccess;
+  const _PhoneAuthSheet({required this.onSuccess});
+
+  @override
+  State<_PhoneAuthSheet> createState() => _PhoneAuthSheetState();
+}
+
+class _PhoneAuthSheetState extends State<_PhoneAuthSheet> {
+  final _phoneCtrl = TextEditingController();
+  final _codeCtrl  = TextEditingController();
+
+  int     _step           = 0; // 0 = phone input, 1 = code input
+  String  _verificationId = '';
+  bool    _loading        = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _phoneCtrl.dispose();
+    _codeCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _sendCode() async {
+    final phone = _phoneCtrl.text.trim();
+    if (phone.isEmpty) return;
+    setState(() { _loading = true; _error = null; });
+
+    await context.read<AuthProvider>().sendPhoneCode(
+      phone,
+      onCodeSent: (vid) {
+        if (!mounted) return;
+        setState(() { _verificationId = vid; _step = 1; _loading = false; });
+      },
+      onError: (msg) {
+        if (!mounted) return;
+        setState(() { _error = msg; _loading = false; });
+      },
+      onAutoVerified: () {
+        if (!mounted) return;
+        final auth = context.read<AuthProvider>();
+        widget.onSuccess(auth.isProfileComplete);
+      },
+    );
+  }
+
+  Future<void> _verifyCode() async {
+    final code = _codeCtrl.text.trim();
+    if (code.length != 6) return;
+    setState(() { _loading = true; _error = null; });
+
+    final auth = context.read<AuthProvider>();
+    final ok   = await auth.confirmPhoneCode(_verificationId, code);
+    if (!mounted) return;
+    if (ok) {
+      widget.onSuccess(auth.isProfileComplete);
+    } else {
+      setState(() { _error = auth.error; _loading = false; });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.of(context).viewInsets.bottom;
+    return Container(
+      padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottom),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // Handle
+          Center(
+            child: Container(
+              width: 40, height: 4,
+              margin: const EdgeInsets.only(bottom: 20),
+              decoration: BoxDecoration(
+                color: AppColors.divider,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+
+          Text(
+            _step == 0 ? 'Entrez votre numéro' : 'Entrez le code SMS',
+            style: const TextStyle(
+                fontSize: 18, fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            _step == 0
+                ? 'Format international : +33 6 XX XX XX XX'
+                : 'Code à 6 chiffres envoyé au ${_phoneCtrl.text}',
+            style: const TextStyle(
+                fontSize: 13, color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 20),
+
+          if (_step == 0)
+            TextField(
+              controller: _phoneCtrl,
+              keyboardType: TextInputType.phone,
+              autofocus: true,
+              style: const TextStyle(color: AppColors.textPrimary),
+              decoration: const InputDecoration(
+                labelText: 'Numéro de téléphone',
+                prefixIcon: Icon(Icons.phone_outlined),
+                hintText: '+33 6 00 00 00 00',
+              ),
+            )
+          else
+            TextField(
+              controller: _codeCtrl,
+              keyboardType: TextInputType.number,
+              autofocus: true,
+              maxLength: 6,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 8),
+              decoration: const InputDecoration(
+                labelText: 'Code de vérification',
+                counterText: '',
+              ),
+            ),
+
+          if (_error != null) ...[
+            const SizedBox(height: 10),
+            Text(_error!,
+                style: const TextStyle(
+                    color: AppColors.red, fontSize: 13)),
+          ],
+
+          const SizedBox(height: 20),
+
+          GestureDetector(
+            onTap: _loading ? null : (_step == 0 ? _sendCode : _verifyCode),
+            child: Container(
+              height: 52,
+              decoration: BoxDecoration(
+                gradient: _loading ? null : AppColors.primaryGradient,
+                color: _loading ? AppColors.divider : null,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Center(
+                child: _loading
+                    ? const SizedBox(
+                        width: 22, height: 22,
+                        child: CircularProgressIndicator(
+                            color: Colors.white, strokeWidth: 2.5))
+                    : Text(
+                        _step == 0 ? 'Envoyer le code' : 'Vérifier',
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 15),
+                      ),
+              ),
+            ),
+          ),
+
+          if (_step == 1) ...[
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: _loading
+                  ? null
+                  : () => setState(() { _step = 0; _codeCtrl.clear(); _error = null; }),
+              child: const Text('Changer de numéro'),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }

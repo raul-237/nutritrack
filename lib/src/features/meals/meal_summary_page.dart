@@ -11,7 +11,7 @@ import '../../core/providers/auth_provider.dart';
 import '../../core/providers/nutrition_provider.dart';
 
 class MealSummaryPage extends StatefulWidget {
-  final int? mealId;
+  final String? mealId;
   const MealSummaryPage({super.key, this.mealId});
 
   @override
@@ -43,14 +43,39 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
     }
   }
 
-  String _healthAdvice(String score) {
+  String _healthAdvice(String score, String? goal, double remaining) {
+    final rem = remaining.toStringAsFixed(0);
     switch (score) {
       case 'red':
-        return 'Ce repas est nutritionnellement déséquilibré. Pensez à intégrer plus de légumes et à réduire les graisses saturées.';
+        return 'Ce repas est nutritionnellement déséquilibré. Pensez à '
+            'intégrer plus de légumes et à réduire les graisses saturées.';
       case 'orange':
-        return "Ce repas est acceptable mais pourrait être amélioré. Essayez d'équilibrer davantage les macronutriments.";
+        if (remaining > 0) {
+          return "Ce repas est acceptable. Il vous reste $rem kcal "
+              "pour la journée — privilégiez légumes et protéines.";
+        }
+        return "Ce repas dépasse votre budget journalier de "
+            "${(-remaining).toStringAsFixed(0)} kcal. "
+            "Optez pour des aliments plus légers au prochain repas.";
       default:
-        return 'Excellent ! Ce repas est bien équilibré et s\'inscrit parfaitement dans votre objectif journalier.';
+        if (goal == 'weight_loss') {
+          return remaining > 0
+              ? "Excellent équilibre ! Il vous reste $rem kcal — "
+                  "maintenez vos efforts de perte de poids."
+              : "Bon repas ! Vous avez atteint votre objectif journalier.";
+        }
+        if (goal == 'muscle_gain') {
+          return remaining > 0
+              ? "Bon repas ! Pensez à consommer encore $rem kcal "
+                  "pour soutenir votre prise de masse."
+              : "Objectif calorique atteint — bravo ! "
+                  "Assurez-vous d'avoir vos apports en protéines.";
+        }
+        return remaining > 0
+            ? "Excellent ! Ce repas est bien équilibré. "
+                "Il vous reste $rem kcal pour la journée."
+            : "Excellent ! Ce repas s'inscrit parfaitement dans "
+                "votre objectif journalier.";
     }
   }
 
@@ -58,7 +83,9 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
   Widget build(BuildContext context) {
     final meal        = _meal;
     final user        = context.watch<AuthProvider>().user;
-    final dailyTarget = user?.dailyCalories ?? 2000;
+    final nutrition   = context.watch<NutritionProvider>();
+    final daySummary  = nutrition.todaySummary;
+    final dailyTarget = user?.dailyCalories ?? 2000.0;
 
     if (meal == null) {
       return Scaffold(
@@ -72,11 +99,42 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
         ? (meal.totalCalories / dailyTarget * 100).clamp(0.0, 999.0)
         : 0.0;
 
+    // Day progress values
+    final dayTotal     = daySummary?.totalCalories ?? meal.totalCalories;
+    final dayPct       = dailyTarget > 0
+        ? (dayTotal / dailyTarget).clamp(0.0, 1.0)
+        : 0.0;
+    final remaining    = dailyTarget - dayTotal;
+    final mealCount    = daySummary?.mealCount ?? 1;
+
+    Color dayBarColor() {
+      if (dayPct >= 1.05) return AppColors.red;
+      if (dayPct >= 0.85) return AppColors.orange;
+      return AppColors.primary;
+    }
+
+    String dayStatusMsg() {
+      if (remaining <= 0) {
+        final over = (-remaining).toStringAsFixed(0);
+        if (user?.goal == 'weight_loss') {
+          return 'Dépassement de $over kcal · Allégez le dîner';
+        }
+        if (user?.goal == 'muscle_gain') {
+          return 'Objectif atteint (+$over kcal) · Excellent pour la masse';
+        }
+        return 'Objectif journalier dépassé de $over kcal';
+      }
+      final rem = remaining.toStringAsFixed(0);
+      if (user?.goal == 'weight_loss') return 'Il vous reste $rem kcal · Continuez !';
+      if (user?.goal == 'muscle_gain') return 'Encore $rem kcal pour atteindre votre objectif';
+      return 'Il vous reste $rem kcal pour aujourd\'hui';
+    }
+
     return Scaffold(
       backgroundColor: AppColors.background,
       body: CustomScrollView(
         slivers: [
-          // ── Health score banner as SliverAppBar ───────────────────────
+          // ── Health score banner ───────────────────────────────────────────
           SliverAppBar(
             expandedHeight: 200,
             pinned: true,
@@ -128,7 +186,8 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                           .slideY(begin: 0.3, end: 0),
                       const SizedBox(height: 6),
                       Text(
-                        '${meal.totalCalories.toStringAsFixed(0)} kcal · ${pct.toStringAsFixed(0)}% de votre objectif',
+                        '${meal.totalCalories.toStringAsFixed(0)} kcal'
+                        '  ·  ${pct.toStringAsFixed(0)}% de votre objectif',
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.85),
                           fontSize: 13,
@@ -148,14 +207,14 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
             padding: const EdgeInsets.all(16),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
-                // Advice card
+
+                // ── Advice card ─────────────────────────────────────────────
                 _SummaryCard(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        width: 38,
-                        height: 38,
+                        width: 38, height: 38,
                         decoration: BoxDecoration(
                           color: healthColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
@@ -165,11 +224,14 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(_healthAdvice(meal.healthScore),
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyLarge
-                                ?.copyWith(height: 1.5)),
+                        child: Text(
+                          _healthAdvice(
+                              meal.healthScore, user?.goal, remaining),
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyLarge
+                              ?.copyWith(height: 1.5),
+                        ),
                       ),
                     ],
                   ),
@@ -180,7 +242,83 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
 
                 const SizedBox(height: 12),
 
-                // Macro pie
+                // ── Daily progress card ──────────────────────────────────────
+                _SummaryCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        const Icon(Icons.today_outlined,
+                            color: AppColors.primary, size: 18),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Bilan de la journée · $mealCount repas',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ]),
+                      const SizedBox(height: 14),
+                      // Progress bar
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: LinearProgressIndicator(
+                          value: dayPct,
+                          minHeight: 10,
+                          backgroundColor:
+                              AppColors.divider,
+                          valueColor:
+                              AlwaysStoppedAnimation(dayBarColor()),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '${dayTotal.toStringAsFixed(0)} kcal consommés',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: dayBarColor(),
+                            ),
+                          ),
+                          Text(
+                            'Objectif : ${dailyTarget.toStringAsFixed(0)} kcal',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        dayStatusMsg(),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: dayBarColor(),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      // Mini macro row
+                      _DayMacroRow(
+                        proteins: daySummary?.totalProteins ?? meal.totalProteins,
+                        carbs:    daySummary?.totalCarbs    ?? meal.totalCarbs,
+                        fats:     daySummary?.totalFats     ?? meal.totalFats,
+                        protTarget: user?.proteinTarget,
+                        carbTarget: user?.carbsTarget,
+                        fatTarget:  user?.fatTarget,
+                      ),
+                    ],
+                  ),
+                )
+                    .animate(delay: 160.ms)
+                    .fade(duration: 400.ms)
+                    .slideY(begin: 0.08, end: 0),
+
+                const SizedBox(height: 12),
+
+                // ── Macro pie ────────────────────────────────────────────────
                 _SummaryCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,7 +327,7 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                         const Icon(Icons.pie_chart_outline_rounded,
                             color: AppColors.primary, size: 18),
                         const SizedBox(width: 8),
-                        Text('Répartition des macros',
+                        Text('Répartition des macros (ce repas)',
                             style: Theme.of(context).textTheme.titleMedium),
                       ]),
                       const SizedBox(height: 16),
@@ -208,14 +346,14 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _MacroLegend('Protéines', meal.totalProteins,
-                                  const Color(0xFF4A90D9)),
+                              _MacroLegend('Protéines',
+                                  meal.totalProteins, const Color(0xFF4A90D9)),
                               const SizedBox(height: 12),
-                              _MacroLegend('Glucides', meal.totalCarbs,
-                                  AppColors.primary),
+                              _MacroLegend('Glucides',
+                                  meal.totalCarbs, AppColors.primary),
                               const SizedBox(height: 12),
-                              _MacroLegend(
-                                  'Lipides', meal.totalFats, AppColors.orange),
+                              _MacroLegend('Lipides',
+                                  meal.totalFats, AppColors.orange),
                             ],
                           ),
                         ),
@@ -223,13 +361,13 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                     ],
                   ),
                 )
-                    .animate(delay: 200.ms)
+                    .animate(delay: 220.ms)
                     .fade(duration: 400.ms)
                     .slideY(begin: 0.08, end: 0),
 
                 const SizedBox(height: 12),
 
-                // Food items
+                // ── Food items ───────────────────────────────────────────────
                 _SummaryCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -246,8 +384,7 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             child: Row(children: [
                               Container(
-                                width: 36,
-                                height: 36,
+                                width: 36, height: 36,
                                 decoration: BoxDecoration(
                                   color: AppColors.primary
                                       .withValues(alpha: 0.08),
@@ -291,7 +428,8 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                           children: [
                             const Text('TOTAL',
                                 style: TextStyle(
-                                    fontWeight: FontWeight.w800, fontSize: 15)),
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 15)),
                             Text(
                               '${meal.totalCalories.toStringAsFixed(0)} kcal',
                               style: const TextStyle(
@@ -309,7 +447,7 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
 
                 const SizedBox(height: 20),
 
-                // Action buttons
+                // ── Action buttons ───────────────────────────────────────────
                 GestureDetector(
                   onTap: () => context.go(kRouteDashboard),
                   child: Container(
@@ -358,7 +496,6 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
 
                 const SizedBox(height: 16),
 
-                // Disclaimer
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -366,7 +503,8 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Text(
-                    'NutriTrack est un outil d\'aide au suivi. Consultez un professionnel de santé avant tout régime.',
+                    'NutriTrack est un outil d\'aide au suivi. '
+                    'Consultez un professionnel de santé avant tout régime.',
                     style: TextStyle(
                         fontSize: 11, color: AppColors.textSecondary),
                     textAlign: TextAlign.center,
@@ -382,6 +520,76 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
     );
   }
 }
+
+// ── Day macro mini-row ────────────────────────────────────────────────────────
+
+class _DayMacroRow extends StatelessWidget {
+  final double proteins, carbs, fats;
+  final double? protTarget, carbTarget, fatTarget;
+
+  const _DayMacroRow({
+    required this.proteins,
+    required this.carbs,
+    required this.fats,
+    this.protTarget,
+    this.carbTarget,
+    this.fatTarget,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(children: [
+      _Mini('Prot.', proteins, protTarget, const Color(0xFF4A90D9)),
+      const SizedBox(width: 8),
+      _Mini('Gluc.', carbs, carbTarget, AppColors.primary),
+      const SizedBox(width: 8),
+      _Mini('Lip.', fats, fatTarget, AppColors.orange),
+    ]);
+  }
+}
+
+class _Mini extends StatelessWidget {
+  final String label;
+  final double value;
+  final double? target;
+  final Color color;
+
+  const _Mini(this.label, this.value, this.target, this.color);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = target ?? 0;
+    final pct = (t > 0 ? value / t : 0.0).clamp(0.0, 1.0);
+    return Expanded(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Text(label,
+              style: TextStyle(
+                  fontSize: 10,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w500)),
+          Text('${value.toStringAsFixed(0)}g',
+              style: TextStyle(
+                  fontSize: 10,
+                  color: color,
+                  fontWeight: FontWeight.w700)),
+        ]),
+        const SizedBox(height: 3),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: t > 0 ? pct : null,
+            minHeight: 5,
+            backgroundColor: AppColors.divider,
+            valueColor: AlwaysStoppedAnimation(color),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
+// ── Shared widgets ────────────────────────────────────────────────────────────
 
 class _SummaryCard extends StatelessWidget {
   final Widget child;

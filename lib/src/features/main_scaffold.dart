@@ -11,8 +11,9 @@ class MainScaffold extends StatelessWidget {
       {super.key, required this.child, required this.location});
 
   int _indexFromLocation(String loc) {
-    if (loc.startsWith(kRouteJournal)) return 1;
-    if (loc.startsWith(kRouteProfile)) return 2;
+    if (loc.startsWith(kRoutePlan))    return 1;
+    if (loc.startsWith(kRouteJournal)) return 2;
+    if (loc.startsWith(kRouteProfile)) return 3;
     return 0;
   }
 
@@ -32,8 +33,10 @@ class MainScaffold extends StatelessWidget {
             case 0:
               context.go(kRouteDashboard);
             case 1:
-              context.go(kRouteJournal);
+              context.go(kRoutePlan);
             case 2:
+              context.go(kRouteJournal);
+            case 3:
               context.go(kRouteProfile);
           }
         },
@@ -92,36 +95,59 @@ class _BottomBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 62,
+          height: 64,
           child: Row(
             children: [
+              // Left side: Accueil + Plan
               Expanded(
-                child: _NavItem(
-                  icon: Icons.home_outlined,
-                  activeIcon: Icons.home_rounded,
-                  label: 'Accueil',
-                  selected: currentIndex == 0,
-                  onTap: () => onTap(0),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _NavItem(
+                        icon: Icons.home_outlined,
+                        activeIcon: Icons.home_rounded,
+                        label: 'Accueil',
+                        selected: currentIndex == 0,
+                        onTap: () => onTap(0),
+                      ),
+                    ),
+                    Expanded(
+                      child: _NavItem(
+                        icon: Icons.restaurant_menu_outlined,
+                        activeIcon: Icons.restaurant_menu_rounded,
+                        label: 'Plan',
+                        selected: currentIndex == 1,
+                        onTap: () => onTap(1),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              // FAB placeholder
+              // FAB placeholder — keeps the FAB centered
               const SizedBox(width: 72),
+              // Right side: Journal + Profil
               Expanded(
-                child: _NavItem(
-                  icon: Icons.menu_book_outlined,
-                  activeIcon: Icons.menu_book_rounded,
-                  label: 'Journal',
-                  selected: currentIndex == 1,
-                  onTap: () => onTap(1),
-                ),
-              ),
-              Expanded(
-                child: _NavItem(
-                  icon: Icons.person_outline_rounded,
-                  activeIcon: Icons.person_rounded,
-                  label: 'Profil',
-                  selected: currentIndex == 2,
-                  onTap: () => onTap(2),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _NavItem(
+                        icon: Icons.menu_book_outlined,
+                        activeIcon: Icons.menu_book_rounded,
+                        label: 'Journal',
+                        selected: currentIndex == 2,
+                        onTap: () => onTap(2),
+                      ),
+                    ),
+                    Expanded(
+                      child: _NavItem(
+                        icon: Icons.person_outline_rounded,
+                        activeIcon: Icons.person_rounded,
+                        label: 'Profil',
+                        selected: currentIndex == 3,
+                        onTap: () => onTap(3),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

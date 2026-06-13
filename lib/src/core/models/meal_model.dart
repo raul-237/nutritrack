@@ -1,6 +1,5 @@
 class MealItemModel {
-  final int id;
-  final int foodId;
+  final String foodId;
   final String foodName;
   final double quantityG;
   final double calories;
@@ -9,7 +8,6 @@ class MealItemModel {
   final double fats;
 
   const MealItemModel({
-    required this.id,
     required this.foodId,
     required this.foodName,
     required this.quantityG,
@@ -19,21 +17,25 @@ class MealItemModel {
     required this.fats,
   });
 
-  factory MealItemModel.fromJson(Map<String, dynamic> json) => MealItemModel(
-        id: json['id'] as int,
-        foodId: json['food_id'] as int,
-        foodName: json['food_name'] as String? ?? '',
-        quantityG: (json['quantity_g'] as num).toDouble(),
-        calories: (json['calories'] as num?)?.toDouble() ?? 0,
-        proteins: (json['proteins'] as num?)?.toDouble() ?? 0,
-        carbs: (json['carbs'] as num?)?.toDouble() ?? 0,
-        fats: (json['fats'] as num?)?.toDouble() ?? 0,
-      );
+  factory MealItemModel.fromMap(Map<String, dynamic> m) {
+    final qty = (m['quantity_g'] as num).toDouble();
+    return MealItemModel(
+      foodId:    m['food_id']   as String? ?? '',
+      foodName:  m['food_name'] as String? ?? '',
+      quantityG: qty,
+      calories:  _calc(m['calories_per_100g'],  qty),
+      proteins:  _calc(m['proteins_per_100g'],  qty),
+      carbs:     _calc(m['carbs_per_100g'],     qty),
+      fats:      _calc(m['fats_per_100g'],      qty),
+    );
+  }
+
+  static double _calc(dynamic per100, double qty) =>
+      ((per100 as num?)?.toDouble() ?? 0) * qty / 100;
 }
 
 class MealModel {
-  final int id;
-  final int userId;
+  final String id; // Firestore document ID
   final String date;
   final String mealType;
   final String notes;
@@ -46,7 +48,6 @@ class MealModel {
 
   const MealModel({
     required this.id,
-    required this.userId,
     required this.date,
     required this.mealType,
     required this.notes,
@@ -58,19 +59,19 @@ class MealModel {
     required this.items,
   });
 
-  factory MealModel.fromJson(Map<String, dynamic> json) => MealModel(
-        id: json['id'] as int,
-        userId: json['user_id'] as int,
-        date: json['date'] as String,
-        mealType: json['meal_type'] as String,
-        notes: json['notes'] as String? ?? '',
-        totalCalories: (json['total_calories'] as num?)?.toDouble() ?? 0,
-        totalProteins: (json['total_proteins'] as num?)?.toDouble() ?? 0,
-        totalCarbs: (json['total_carbs'] as num?)?.toDouble() ?? 0,
-        totalFats: (json['total_fats'] as num?)?.toDouble() ?? 0,
-        healthScore: json['health_score'] as String? ?? 'green',
-        items: (json['items'] as List<dynamic>? ?? [])
-            .map((e) => MealItemModel.fromJson(e as Map<String, dynamic>))
+  factory MealModel.fromFirestore(String id, Map<String, dynamic> data) =>
+      MealModel(
+        id:             id,
+        date:           data['date']            as String? ?? '',
+        mealType:       data['meal_type']        as String? ?? '',
+        notes:          data['notes']            as String? ?? '',
+        totalCalories:  (data['total_calories']  as num?)?.toDouble() ?? 0,
+        totalProteins:  (data['total_proteins']  as num?)?.toDouble() ?? 0,
+        totalCarbs:     (data['total_carbs']     as num?)?.toDouble() ?? 0,
+        totalFats:      (data['total_fats']      as num?)?.toDouble() ?? 0,
+        healthScore:    data['health_score']     as String? ?? 'green',
+        items: (data['items'] as List<dynamic>? ?? [])
+            .map((e) => MealItemModel.fromMap(e as Map<String, dynamic>))
             .toList(),
       );
 }
@@ -98,17 +99,25 @@ class DaySummary {
     this.meals = const [],
   });
 
-  factory DaySummary.fromJson(Map<String, dynamic> json) => DaySummary(
-        date: json['date'] as String,
-        totalCalories: (json['total_calories'] as num?)?.toDouble() ?? 0,
-        totalProteins: (json['total_proteins'] as num?)?.toDouble() ?? 0,
-        totalCarbs: (json['total_carbs'] as num?)?.toDouble() ?? 0,
-        totalFats: (json['total_fats'] as num?)?.toDouble() ?? 0,
-        targetCalories: (json['target_calories'] as num?)?.toDouble() ?? 2000,
-        progressPct: (json['progress_pct'] as num?)?.toDouble() ?? 0,
-        mealCount: json['meal_count'] as int? ?? 0,
-        meals: (json['meals'] as List<dynamic>? ?? [])
-            .map((e) => MealModel.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
+  factory DaySummary.fromMeals({
+    required String date,
+    required List<MealModel> meals,
+    required double target,
+  }) {
+    final cal  = meals.fold(0.0, (s, m) => s + m.totalCalories);
+    final prot = meals.fold(0.0, (s, m) => s + m.totalProteins);
+    final carb = meals.fold(0.0, (s, m) => s + m.totalCarbs);
+    final fat  = meals.fold(0.0, (s, m) => s + m.totalFats);
+    return DaySummary(
+      date:           date,
+      totalCalories:  cal,
+      totalProteins:  prot,
+      totalCarbs:     carb,
+      totalFats:      fat,
+      targetCalories: target,
+      progressPct:    target > 0 ? (cal / target * 100).clamp(0, 100) : 0,
+      mealCount:      meals.length,
+      meals:          meals,
+    );
+  }
 }

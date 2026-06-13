@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants.dart';
 import '../../core/theme.dart';
 import '../../core/providers/auth_provider.dart';
+import '../../core/services/seed_service.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -216,6 +217,12 @@ class ProfilePage extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
+                // ── Section admin (visible uniquement pour leavthink@gmail.com) ──
+                if (user.email == 'leavthink@gmail.com')
+                  _AdminSection(),
+
+                const SizedBox(height: 12),
+
                 // ── Actions ─────────────────────────────────────────────────
                 GestureDetector(
                   onTap: () => context.go(kRouteProfileSetup),
@@ -378,6 +385,85 @@ class _TargetRow extends StatelessWidget {
           style: TextStyle(
               fontSize: 14, fontWeight: FontWeight.w700, color: color)),
     ]);
+  }
+}
+
+class _AdminSection extends StatefulWidget {
+  @override
+  State<_AdminSection> createState() => _AdminSectionState();
+}
+
+class _AdminSectionState extends State<_AdminSection> {
+  bool _loading = false;
+  String? _message;
+
+  Future<void> _seed() async {
+    setState(() { _loading = true; _message = null; });
+    try {
+      final count = await SeedService.seedAll();
+      setState(() => _message = count == 0
+          ? 'Base déjà à jour — aucun ajout.'
+          : '$count aliment(s) ajouté(s) avec succès !');
+    } catch (e) {
+      setState(() => _message = 'Erreur : $e');
+    } finally {
+      setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.admin_panel_settings_outlined,
+                color: AppColors.primary, size: 18),
+            const SizedBox(width: 8),
+            const Text('Administration',
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary)),
+          ]),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _loading ? null : _seed,
+              icon: _loading
+                  ? const SizedBox(
+                      width: 16, height: 16,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.white))
+                  : const Icon(Icons.restaurant_menu_rounded),
+              label: Text(_loading
+                  ? 'Chargement…'
+                  : 'Peupler les aliments camerounais'),
+              style: ElevatedButton.styleFrom(
+                  minimumSize: const Size(double.infinity, 46)),
+            ),
+          ),
+          if (_message != null) ...[
+            const SizedBox(height: 8),
+            Text(_message!,
+                style: TextStyle(
+                    fontSize: 12,
+                    color: _message!.startsWith('Erreur')
+                        ? AppColors.red
+                        : AppColors.primary,
+                    fontWeight: FontWeight.w500)),
+          ],
+        ],
+      ),
+    );
   }
 }
 
