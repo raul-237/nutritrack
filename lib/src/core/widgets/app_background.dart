@@ -33,20 +33,21 @@ class _AppBackgroundState extends State<AppBackground>
 
   @override
   Widget build(BuildContext context) {
+    final c = AppColors.of(context);
     return Stack(
       children: [
-        Container(color: AppColors.background),
+        Container(color: c.background),
         RepaintBoundary(
           child: AnimatedBuilder(
             animation: _curved,
             builder: (_, _) => CustomPaint(
-              painter: _OrbsPainter(_curved.value),
+              painter: _OrbsPainter(_curved.value, c.isDark),
               child: const SizedBox.expand(),
             ),
           ),
         ),
         CustomPaint(
-          painter: DotGridPainter(),
+          painter: DotGridPainter(c.isDark),
           child: const SizedBox.expand(),
         ),
         RepaintBoundary(child: widget.child),
@@ -56,33 +57,30 @@ class _AppBackgroundState extends State<AppBackground>
 }
 
 // ── Orb painter ───────────────────────────────────────────────────────────────
-// Draws orbs directly on canvas — no widget tree rebuild per frame.
-
 class _OrbsPainter extends CustomPainter {
   final double t;
-  const _OrbsPainter(this.t);
+  final bool isDark;
+  const _OrbsPainter(this.t, this.isDark);
 
   @override
   void paint(Canvas canvas, Size size) {
-    // Orb 1 – teal, top-left (was: size 300, top=-80+24t, left=-60+16t)
+    final alpha = isDark ? 0.12 : 0.08;
     _draw(canvas,
         center: Offset(90 + 16 * t, 70 + 24 * t),
         radius: 150,
         color: const Color(0xFF3FD9A0),
-        alpha: 0.12);
-    // Orb 2 – amber, bottom-right (was: size 240, bottom=-60-20t, right=-40+20t)
+        alpha: alpha);
     _draw(canvas,
         center: Offset(size.width - 80 - 20 * t, size.height - 60 + 20 * t),
         radius: 120,
         color: const Color(0xFFF09058),
-        alpha: 0.08);
-    // Orb 3 – blue, mid-right (was: size 160, top=h*0.4+30t, right=30-16t)
+        alpha: isDark ? 0.08 : 0.06);
     _draw(canvas,
         center: Offset(
             size.width - 110 + 16 * t, size.height * 0.4 + 80 + 30 * t),
         radius: 80,
         color: const Color(0xFF4A90D9),
-        alpha: 0.06);
+        alpha: isDark ? 0.06 : 0.04);
   }
 
   void _draw(Canvas canvas,
@@ -101,16 +99,19 @@ class _OrbsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_OrbsPainter old) => old.t != t;
+  bool shouldRepaint(_OrbsPainter old) => old.t != t || old.isDark != isDark;
 }
 
 // ── Dot grid painter ──────────────────────────────────────────────────────────
-
 class DotGridPainter extends CustomPainter {
+  final bool isDark;
+  const DotGridPainter(this.isDark);
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.028)
+      ..color = (isDark ? Colors.white : Colors.black)
+          .withValues(alpha: isDark ? 0.028 : 0.04)
       ..style = PaintingStyle.fill;
     const step = 28.0;
     for (double x = 0; x < size.width; x += step) {
@@ -121,5 +122,5 @@ class DotGridPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter old) => false;
+  bool shouldRepaint(DotGridPainter old) => old.isDark != isDark;
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -108,8 +108,8 @@ class _LoginPageState extends State<LoginPage> {
                           controller: _emailCtrl,
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
-                          style: const TextStyle(color: AppColors.textPrimary),
-                          decoration: const InputDecoration(
+                          style: TextStyle(color: AppColors.of(context).textPrimary),
+                          decoration: InputDecoration(
                             labelText: 'Adresse e-mail',
                             prefixIcon: Icon(Icons.email_outlined),
                           ),
@@ -130,10 +130,10 @@ class _LoginPageState extends State<LoginPage> {
                           obscureText: _obscure,
                           textInputAction: TextInputAction.done,
                           onFieldSubmitted: (_) => _submit(),
-                          style: const TextStyle(color: AppColors.textPrimary),
+                          style: TextStyle(color: AppColors.of(context).textPrimary),
                           decoration: InputDecoration(
                             labelText: 'Mot de passe',
-                            prefixIcon: const Icon(Icons.lock_outline),
+                            prefixIcon: Icon(Icons.lock_outline),
                             suffixIcon: IconButton(
                               icon: Icon(_obscure
                                   ? Icons.visibility_outlined
@@ -313,7 +313,7 @@ class _RegisterPageState extends State<RegisterPage> {
       textCapitalization: capitalization,
       textInputAction: action,
       obscureText: obscure,
-      style: const TextStyle(color: AppColors.textPrimary),
+      style: TextStyle(color: AppColors.of(context).textPrimary),
       decoration: InputDecoration(
         labelText: label,
         prefixIcon: Icon(icon),
@@ -352,8 +352,8 @@ class _RegisterPageState extends State<RegisterPage> {
                         border: Border.all(
                             color: Colors.white.withValues(alpha: 0.09)),
                       ),
-                      child: const Icon(Icons.arrow_back_ios_new_rounded,
-                          color: AppColors.textSecondary, size: 16),
+                      child: Icon(Icons.arrow_back_ios_new_rounded,
+                          color: AppColors.of(context).textSecondary, size: 16),
                     ),
                   ),
                   const Spacer(),
@@ -513,55 +513,20 @@ class _AuthLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = compact ? 48.0 : 70.0;
-    final fontSize = compact ? 18.0 : 22.0;
+    final imgSize   = compact ? 48.0 : 80.0;
+    final fontSize  = compact ? 18.0 : 22.0;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: size,
-          width: size + 20,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.centerLeft,
-            children: [
-              ShaderMask(
-                shaderCallback: (b) => const LinearGradient(
-                  colors: [Color(0xFF1A6B4E), Color(0xFF3FD9A0)],
-                  begin: Alignment.bottomLeft,
-                  end: Alignment.topRight,
-                ).createShader(b),
-                child: Text(
-                  'N',
-                  style: TextStyle(
-                    fontSize: size,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    height: 1.0,
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 0,
-                top: size * 0.1,
-                child: Icon(
-                  Icons.eco_rounded,
-                  color: const Color(0xFF56E0A8),
-                  size: size * 0.42,
-                  shadows: [
-                    Shadow(
-                      color: const Color(0xFF3FD9A0).withValues(alpha: 0.5),
-                      blurRadius: 10,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        Image.asset(
+          'assets/images/logo.png',
+          width: imgSize,
+          height: imgSize,
+          fit: BoxFit.contain,
         ),
         if (!compact) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           RichText(
             text: TextSpan(children: [
               TextSpan(
@@ -638,7 +603,7 @@ class _GlowButton extends StatelessWidget {
         height: 56,
         decoration: BoxDecoration(
           gradient: active ? AppColors.primaryGradient : null,
-          color: active ? null : AppColors.divider,
+          color: active ? null : AppColors.of(context).divider,
           borderRadius: BorderRadius.circular(16),
           boxShadow: active
               ? [
@@ -665,7 +630,7 @@ class _GlowButton extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
@@ -694,12 +659,12 @@ class _ErrorBanner extends StatelessWidget {
         border: Border.all(color: AppColors.red.withValues(alpha: 0.35)),
       ),
       child: Row(children: [
-        const Icon(Icons.error_outline_rounded,
+        Icon(Icons.error_outline_rounded,
             color: AppColors.red, size: 16),
         const SizedBox(width: 8),
         Expanded(
           child: Text(message,
-              style: const TextStyle(color: AppColors.red, fontSize: 13)),
+              style: TextStyle(color: AppColors.red, fontSize: 13)),
         ),
       ]),
     ).animate().shake(duration: 400.ms);
@@ -734,13 +699,13 @@ class _SocialButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(icon,
-                style: const TextStyle(fontSize: 18),
+                style: TextStyle(fontSize: 18),
                 textScaler: TextScaler.noScaling),
             const SizedBox(width: 10),
             Text(
               label,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
+              style: TextStyle(
+                color: AppColors.of(context).textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -822,7 +787,7 @@ class _PhoneAuthSheetState extends State<_PhoneAuthSheet> {
     return Container(
       padding: EdgeInsets.fromLTRB(24, 20, 24, 24 + bottom),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.of(context).surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
@@ -835,7 +800,7 @@ class _PhoneAuthSheetState extends State<_PhoneAuthSheet> {
               width: 40, height: 4,
               margin: const EdgeInsets.only(bottom: 20),
               decoration: BoxDecoration(
-                color: AppColors.divider,
+                color: AppColors.of(context).divider,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -843,17 +808,17 @@ class _PhoneAuthSheetState extends State<_PhoneAuthSheet> {
 
           Text(
             _step == 0 ? 'Entrez votre numéro' : 'Entrez le code SMS',
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 18, fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary),
+                color: AppColors.of(context).textPrimary),
           ),
           const SizedBox(height: 6),
           Text(
             _step == 0
                 ? 'Format international : +33 6 XX XX XX XX'
                 : 'Code à 6 chiffres envoyé au ${_phoneCtrl.text}',
-            style: const TextStyle(
-                fontSize: 13, color: AppColors.textSecondary),
+            style: TextStyle(
+                fontSize: 13, color: AppColors.of(context).textSecondary),
           ),
           const SizedBox(height: 20),
 
@@ -862,8 +827,8 @@ class _PhoneAuthSheetState extends State<_PhoneAuthSheet> {
               controller: _phoneCtrl,
               keyboardType: TextInputType.phone,
               autofocus: true,
-              style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(
+              style: TextStyle(color: AppColors.of(context).textPrimary),
+              decoration: InputDecoration(
                 labelText: 'Numéro de téléphone',
                 prefixIcon: Icon(Icons.phone_outlined),
                 hintText: '+33 6 00 00 00 00',
@@ -876,12 +841,12 @@ class _PhoneAuthSheetState extends State<_PhoneAuthSheet> {
               autofocus: true,
               maxLength: 6,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: AppColors.textPrimary,
+              style: TextStyle(
+                  color: AppColors.of(context).textPrimary,
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 8),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Code de vérification',
                 counterText: '',
               ),
@@ -890,7 +855,7 @@ class _PhoneAuthSheetState extends State<_PhoneAuthSheet> {
           if (_error != null) ...[
             const SizedBox(height: 10),
             Text(_error!,
-                style: const TextStyle(
+                style: TextStyle(
                     color: AppColors.red, fontSize: 13)),
           ],
 
@@ -902,7 +867,7 @@ class _PhoneAuthSheetState extends State<_PhoneAuthSheet> {
               height: 52,
               decoration: BoxDecoration(
                 gradient: _loading ? null : AppColors.primaryGradient,
-                color: _loading ? AppColors.divider : null,
+                color: _loading ? AppColors.of(context).divider : null,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Center(
@@ -913,7 +878,7 @@ class _PhoneAuthSheetState extends State<_PhoneAuthSheet> {
                             color: Colors.white, strokeWidth: 2.5))
                     : Text(
                         _step == 0 ? 'Envoyer le code' : 'Vérifier',
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: 15),

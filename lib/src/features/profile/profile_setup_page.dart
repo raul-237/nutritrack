@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -79,7 +79,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.of(context).background,
       body: Column(
         children: [
           // ── Gradient header ───────────────────────────────────────────────
@@ -160,7 +160,7 @@ class _SetupHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(gradient: AppColors.headerGradient),
+      decoration: BoxDecoration(gradient: AppColors.of(context).headerGradient),
       child: SafeArea(
         bottom: false,
         child: Padding(
@@ -214,7 +214,7 @@ class _SetupHeader extends StatelessWidget {
                   ),
                   Text(
                     _stepTitles[step],
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
@@ -376,10 +376,10 @@ class _SexCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 18),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.surface,
+          color: selected ? AppColors.primary : AppColors.of(context).surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.divider,
+            color: selected ? AppColors.primary : AppColors.of(context).divider,
             width: selected ? 2 : 1,
           ),
           boxShadow: selected
@@ -387,9 +387,9 @@ class _SexCard extends StatelessWidget {
               : null,
         ),
         child: Column(children: [
-          Icon(icon, color: selected ? Colors.white : AppColors.textSecondary, size: 32),
+          Icon(icon, color: selected ? Colors.white : AppColors.of(context).textSecondary, size: 32),
           const SizedBox(height: 6),
-          Text(label, style: TextStyle(color: selected ? Colors.white : AppColors.textPrimary, fontWeight: FontWeight.w600)),
+          Text(label, style: TextStyle(color: selected ? Colors.white : AppColors.of(context).textPrimary, fontWeight: FontWeight.w600)),
         ]),
       ),
     );
@@ -503,10 +503,10 @@ class _ActivityCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary.withValues(alpha: 0.08) : AppColors.surface,
+          color: selected ? AppColors.primary.withValues(alpha: 0.08) : AppColors.of(context).surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.divider,
+            color: selected ? AppColors.primary : AppColors.of(context).divider,
             width: selected ? 2 : 1,
           ),
         ),
@@ -515,11 +515,11 @@ class _ActivityCard extends StatelessWidget {
             width: 38,
             height: 38,
             decoration: BoxDecoration(
-              color: selected ? AppColors.primary : AppColors.background,
+              color: selected ? AppColors.primary : AppColors.of(context).background,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(option.icon,
-                color: selected ? Colors.white : AppColors.textSecondary, size: 20),
+                color: selected ? Colors.white : AppColors.of(context).textSecondary, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -527,14 +527,14 @@ class _ActivityCard extends StatelessWidget {
               Text(option.label,
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: selected ? AppColors.primary : AppColors.textPrimary,
+                    color: selected ? AppColors.primary : AppColors.of(context).textPrimary,
                     fontSize: 14,
                   )),
               Text(option.subtitle,
-                  style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                  style: TextStyle(fontSize: 11, color: AppColors.of(context).textSecondary)),
             ]),
           ),
-          if (selected) const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 18),
+          if (selected) Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 18),
         ]),
       ),
     );
@@ -554,10 +554,10 @@ class _GoalCard extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          color: selected ? option.color.withValues(alpha: 0.1) : AppColors.surface,
+          color: selected ? option.color.withValues(alpha: 0.1) : AppColors.of(context).surface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? option.color : AppColors.divider,
+            color: selected ? option.color : AppColors.of(context).divider,
             width: selected ? 2 : 1,
           ),
           boxShadow: selected
@@ -565,7 +565,7 @@ class _GoalCard extends StatelessWidget {
               : null,
         ),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(option.icon, color: selected ? option.color : AppColors.textSecondary, size: 30),
+          Icon(option.icon, color: selected ? option.color : AppColors.of(context).textSecondary, size: 30),
           const SizedBox(height: 8),
           Text(
             option.label,
@@ -573,7 +573,7 @@ class _GoalCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: selected ? option.color : AppColors.textPrimary,
+              color: selected ? option.color : AppColors.of(context).textPrimary,
             ),
           ),
         ]),
@@ -638,7 +638,7 @@ class _StepRestrictions extends StatelessWidget {
                   color: AppColors.primary.withValues(alpha: 0.25)),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Icon(Icons.info_outline_rounded,
+              Icon(Icons.info_outline_rounded,
                   color: AppColors.primary, size: 20),
               const SizedBox(width: 10),
               Expanded(
@@ -646,7 +646,7 @@ class _StepRestrictions extends StatelessWidget {
                   'NutriTrack est un outil d\'aide au suivi nutritionnel. Il ne remplace pas les conseils d\'un professionnel de santé. Tout régime doit être suivi par un médecin ou nutritionniste.',
                   style: TextStyle(
                     fontSize: 13,
-                    color: AppColors.textSecondary,
+                    color: AppColors.of(context).textSecondary,
                     height: 1.5,
                   ),
                 ),
@@ -673,10 +673,10 @@ class _RestrictionChip extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.surface,
+          color: selected ? AppColors.primary : AppColors.of(context).surface,
           borderRadius: BorderRadius.circular(30),
           border: Border.all(
-              color: selected ? AppColors.primary : AppColors.divider,
+              color: selected ? AppColors.primary : AppColors.of(context).divider,
               width: selected ? 2 : 1),
           boxShadow: selected
               ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 8)]
@@ -684,12 +684,12 @@ class _RestrictionChip extends StatelessWidget {
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (selected) ...[
-            const Icon(Icons.check_rounded, color: Colors.white, size: 14),
+            Icon(Icons.check_rounded, color: Colors.white, size: 14),
             const SizedBox(width: 4),
           ],
           Text(label,
               style: TextStyle(
-                color: selected ? Colors.white : AppColors.textPrimary,
+                color: selected ? Colors.white : AppColors.of(context).textPrimary,
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
               )),
@@ -719,8 +719,8 @@ class _NavButtons extends StatelessWidget {
       builder: (context, auth, child) => Container(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.divider)),
+          color: AppColors.of(context).surface,
+          border: Border(top: BorderSide(color: AppColors.of(context).divider)),
         ),
         child: Row(
           children: [
@@ -728,7 +728,7 @@ class _NavButtons extends StatelessWidget {
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: onBack,
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 16),
+                  icon: Icon(Icons.arrow_back_ios_new_rounded, size: 16),
                   label: const Text('Précédent'),
                 ),
               ),
@@ -765,7 +765,7 @@ class _NavButtons extends StatelessWidget {
                             children: [
                               Text(
                                 step < 2 ? 'Suivant' : 'Terminer',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,

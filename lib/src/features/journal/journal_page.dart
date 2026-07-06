@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/l10n/tr.dart';
 import '../../core/theme.dart';
 import '../../core/providers/journal_provider.dart';
 import '../../core/providers/auth_provider.dart';
@@ -39,16 +40,17 @@ class _JournalPageState extends State<JournalPage>
 
   @override
   Widget build(BuildContext context) {
+    final t = Tr.of(context);
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.of(context).background,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const Text('Journal alimentaire'),
+        title: Text(t.pageJournal),
         flexibleSpace: Container(
           decoration:
-              const BoxDecoration(gradient: AppColors.headerGradient),
+              BoxDecoration(gradient: AppColors.of(context).headerGradient),
         ),
         bottom: TabBar(
           controller: _tabs,
@@ -57,10 +59,10 @@ class _JournalPageState extends State<JournalPage>
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white60,
           labelStyle:
-              const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-          tabs: const [
-            Tab(text: '7 derniers jours'),
-            Tab(text: 'Historique 30j'),
+              TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          tabs: [
+            Tab(text: t.last7Days),
+            Tab(text: t.history30),
           ],
         ),
       ),
@@ -80,6 +82,7 @@ class _JournalPageState extends State<JournalPage>
 class _WeeklyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final t = Tr.of(context);
     final journal = context.watch<JournalProvider>();
     final user = context.watch<AuthProvider>().user;
     final target = user?.dailyCalories ?? 2000;
@@ -103,17 +106,17 @@ class _WeeklyView extends StatelessWidget {
         _JournalCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
-              const Icon(Icons.bar_chart_rounded,
+              Icon(Icons.bar_chart_rounded,
                   color: AppColors.primary, size: 18),
               const SizedBox(width: 8),
-              Text('Apport calorique quotidien',
+              Text(t.dailyCalorieChart,
                   style: Theme.of(context).textTheme.titleMedium),
             ]),
             const SizedBox(height: 4),
             Text(
-              'Objectif : ${target.toStringAsFixed(0)} kcal/jour',
-              style: const TextStyle(
-                  fontSize: 12, color: AppColors.textSecondary),
+              '${t.goalChart} : ${target.toStringAsFixed(0)} kcal/jour',
+              style: TextStyle(
+                  fontSize: 12, color: AppColors.of(context).textSecondary),
             ),
             const SizedBox(height: 20),
             SizedBox(
@@ -145,10 +148,11 @@ class _WeeklyBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = Tr.of(context);
     if (days.isEmpty) {
-      return const Center(
-          child: Text('Aucune donnée',
-              style: TextStyle(color: AppColors.textSecondary)));
+      return Center(
+          child: Text(t.noData,
+              style: TextStyle(color: AppColors.of(context).textSecondary)));
     }
 
     final maxY = days.fold<double>(
@@ -163,7 +167,7 @@ class _WeeklyBarChart extends StatelessWidget {
         drawVerticalLine: false,
         horizontalInterval: target / 4,
         getDrawingHorizontalLine: (_) =>
-            FlLine(color: AppColors.divider, strokeWidth: 1),
+            FlLine(color: AppColors.of(context).divider, strokeWidth: 1),
       ),
       borderData: FlBorderData(show: false),
       titlesData: FlTitlesData(
@@ -177,8 +181,8 @@ class _WeeklyBarChart extends StatelessWidget {
             reservedSize: 40,
             getTitlesWidget: (val, meta) => Text(
               '${(val / 1000).toStringAsFixed(1)}k',
-              style: const TextStyle(
-                  fontSize: 10, color: AppColors.textSecondary),
+              style: TextStyle(
+                  fontSize: 10, color: AppColors.of(context).textSecondary),
             ),
           ),
         ),
@@ -191,8 +195,8 @@ class _WeeklyBarChart extends StatelessWidget {
               try {
                 final dt = DateTime.parse(days[i].date);
                 return Text(shortDays[dt.weekday - 1],
-                    style: const TextStyle(
-                        fontSize: 11, color: AppColors.textSecondary));
+                    style: TextStyle(
+                        fontSize: 11, color: AppColors.of(context).textSecondary));
               } catch (_) {
                 return const SizedBox.shrink();
               }
@@ -209,8 +213,8 @@ class _WeeklyBarChart extends StatelessWidget {
           label: HorizontalLineLabel(
             show: true,
             alignment: Alignment.topRight,
-            labelResolver: (_) => 'Objectif',
-            style: const TextStyle(color: AppColors.orange, fontSize: 10),
+            labelResolver: (_) => t.goalChart,
+            style: TextStyle(color: AppColors.orange, fontSize: 10),
           ),
         ),
       ]),
@@ -245,6 +249,7 @@ class _DaySummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = Tr.of(context);
     final progress =
         target > 0 ? (summary.totalCalories / target).clamp(0.0, 1.0) : 0.0;
     Color barColor = AppColors.primary;
@@ -264,9 +269,9 @@ class _DaySummaryTile extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.of(context).surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.of(context).divider),
         boxShadow: [
           BoxShadow(
               color: AppColors.primary.withValues(alpha: 0.04),
@@ -278,7 +283,7 @@ class _DaySummaryTile extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           Text(formattedDate,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 14, fontWeight: FontWeight.w700)),
           Text('${summary.totalCalories.toStringAsFixed(0)} kcal',
               style: TextStyle(
@@ -292,7 +297,7 @@ class _DaySummaryTile extends StatelessWidget {
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
-            backgroundColor: AppColors.divider,
+            backgroundColor: AppColors.of(context).divider,
             valueColor: AlwaysStoppedAnimation(barColor),
           ),
         ),
@@ -304,8 +309,8 @@ class _DaySummaryTile extends StatelessWidget {
               color: AppColors.primary.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Text('${summary.mealCount} repas',
-                style: const TextStyle(
+            child: Text('${summary.mealCount} ${t.mealsCount}',
+                style: TextStyle(
                     fontSize: 11,
                     color: AppColors.primary,
                     fontWeight: FontWeight.w600)),
@@ -315,8 +320,8 @@ class _DaySummaryTile extends StatelessWidget {
             'P:${summary.totalProteins.toStringAsFixed(0)}g  '
             'G:${summary.totalCarbs.toStringAsFixed(0)}g  '
             'L:${summary.totalFats.toStringAsFixed(0)}g',
-            style: const TextStyle(
-                fontSize: 11, color: AppColors.textSecondary),
+            style: TextStyle(
+                fontSize: 11, color: AppColors.of(context).textSecondary),
           ),
         ]),
       ]),
@@ -329,6 +334,7 @@ class _DaySummaryTile extends StatelessWidget {
 class _HistoryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final t = Tr.of(context);
     final journal = context.watch<JournalProvider>();
     final user = context.watch<AuthProvider>().user;
     final target = user?.dailyCalories ?? 2000;
@@ -351,16 +357,16 @@ class _HistoryView extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: AppColors.divider,
+              color: AppColors.of(context).divider,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Icon(Icons.history_rounded,
-                size: 32, color: AppColors.textSecondary),
+            child: Icon(Icons.history_rounded,
+                size: 32, color: AppColors.of(context).textSecondary),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Aucun repas enregistré\nces 30 derniers jours',
-            style: TextStyle(color: AppColors.textSecondary),
+          Text(
+            t.noMealsHistory,
+            style: TextStyle(color: AppColors.of(context).textSecondary),
             textAlign: TextAlign.center,
           ),
         ]),
@@ -382,15 +388,15 @@ class _HistoryView extends StatelessWidget {
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _StatBlock(days.length.toString(), 'Jours actifs',
+                  _StatBlock(days.length.toString(), t.activeDays,
                       AppColors.primary),
                   _StatDivider(),
-                  _StatBlock(avgCal.toStringAsFixed(0), 'Moy. kcal/jour',
+                  _StatBlock(avgCal.toStringAsFixed(0), t.avgCalPerDay,
                       AppColors.primaryLight),
                   _StatDivider(),
                   _StatBlock(
                       '${(avgCal / target * 100).toStringAsFixed(0)}%',
-                      'Adhérence',
+                      t.adherence,
                       AppColors.orange),
                 ]),
           )
@@ -430,8 +436,8 @@ class _StatBlock extends StatelessWidget {
               fontSize: 26, fontWeight: FontWeight.w800, color: color)),
       const SizedBox(height: 2),
       Text(label,
-          style: const TextStyle(
-              fontSize: 11, color: AppColors.textSecondary)),
+          style: TextStyle(
+              fontSize: 11, color: AppColors.of(context).textSecondary)),
     ]);
   }
 }
@@ -439,7 +445,7 @@ class _StatBlock extends StatelessWidget {
 class _StatDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 40, color: AppColors.divider);
+    return Container(width: 1, height: 40, color: AppColors.of(context).divider);
   }
 }
 
@@ -453,9 +459,9 @@ class _JournalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.of(context).surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.of(context).divider),
         boxShadow: [
           BoxShadow(
               color: AppColors.primary.withValues(alpha: 0.05),
@@ -483,20 +489,20 @@ class _ErrorView extends StatelessWidget {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: AppColors.divider,
+            color: AppColors.of(context).divider,
             borderRadius: BorderRadius.circular(20),
           ),
-          child: const Icon(Icons.wifi_off_rounded,
-              size: 32, color: AppColors.textSecondary),
+          child: Icon(Icons.wifi_off_rounded,
+              size: 32, color: AppColors.of(context).textSecondary),
         ),
         const SizedBox(height: 16),
         Text(error,
-            style: const TextStyle(color: AppColors.textSecondary)),
+            style: TextStyle(color: AppColors.of(context).textSecondary)),
         const SizedBox(height: 16),
         ElevatedButton.icon(
           onPressed: onRetry,
-          icon: const Icon(Icons.refresh_rounded),
-          label: const Text('Réessayer'),
+          icon: Icon(Icons.refresh_rounded),
+          label: Text(Tr.of(context).retry),
           style:
               ElevatedButton.styleFrom(minimumSize: const Size(150, 44)),
         ),

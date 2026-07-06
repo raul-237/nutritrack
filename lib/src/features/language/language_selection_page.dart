@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
@@ -286,67 +286,12 @@ class _NutriLogo extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Logo mark
-        SizedBox(
-          width: 140,
+        // Logo image
+        Image.asset(
+          'assets/images/logo.png',
+          width: 110,
           height: 110,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              // Three gauge indicators above
-              Positioned(
-                top: 0,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _GaugeDot(color: const Color(0xFFF09058)),
-                    _DotLine(),
-                    _GaugeDot(color: const Color(0xFF3FD9A0)),
-                    _DotLine(),
-                    _GaugeDot(color: const Color(0xFF4A90D9)),
-                  ],
-                ),
-              ),
-              // "N" with gradient
-              Positioned(
-                bottom: 0,
-                left: 10,
-                child: ShaderMask(
-                  shaderCallback: (bounds) => const LinearGradient(
-                    colors: [Color(0xFF1A6B4E), Color(0xFF3FD9A0)],
-                    begin: Alignment.bottomLeft,
-                    end: Alignment.topRight,
-                  ).createShader(bounds),
-                  child: const Text(
-                    'N',
-                    style: TextStyle(
-                      fontSize: 96,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      height: 1.0,
-                    ),
-                  ),
-                ),
-              ),
-              // Leaf icon
-              Positioned(
-                right: 6,
-                top: 22,
-                child: Icon(
-                  Icons.eco_rounded,
-                  color: const Color(0xFF56E0A8),
-                  size: 44,
-                  shadows: [
-                    Shadow(
-                      color: const Color(0xFF3FD9A0).withValues(alpha: 0.6),
-                      blurRadius: 16,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          fit: BoxFit.contain,
         ),
 
         const SizedBox(height: 10),
@@ -409,41 +354,6 @@ class _NutriLogo extends StatelessWidget {
   }
 }
 
-class _GaugeDot extends StatelessWidget {
-  final Color color;
-  const _GaugeDot({required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 14,
-      height: 14,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: color.withValues(alpha: 0.8), width: 1.5),
-      ),
-      child: Center(
-        child: Container(
-          width: 5,
-          height: 5,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-        ),
-      ),
-    );
-  }
-}
-
-class _DotLine extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 14,
-      height: 1,
-      color: Colors.white.withValues(alpha: 0.15),
-    );
-  }
-}
-
 // ── Language card ─────────────────────────────────────────────────────────────
 
 class _LangCard extends StatelessWidget {
@@ -492,7 +402,7 @@ class _LangCard extends StatelessWidget {
         child: Row(
           children: [
             Text(lang.flag,
-                style: const TextStyle(fontSize: 22),
+                style: TextStyle(fontSize: 22),
                 textScaler: TextScaler.noScaling),
             const SizedBox(width: 10),
             Expanded(
@@ -529,7 +439,7 @@ class _LangCard extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: const Color(0xFF3FD9A0),
                 ),
-                child: const Icon(Icons.check_rounded,
+                child: Icon(Icons.check_rounded,
                     color: Colors.white, size: 12),
               ),
           ],
@@ -562,7 +472,7 @@ class _StartButton extends StatelessWidget {
         height: 58,
         decoration: BoxDecoration(
           gradient: active
-              ? const LinearGradient(
+              ? LinearGradient(
                   colors: [Color(0xFF1A7A5A), Color(0xFF3FD9A0)],
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
@@ -601,7 +511,7 @@ class _StartButton extends StatelessWidget {
             ),
             if (active) ...[
               const SizedBox(width: 10),
-              const Icon(Icons.arrow_forward_rounded,
+              Icon(Icons.arrow_forward_rounded,
                   color: Colors.white, size: 20),
             ],
           ],

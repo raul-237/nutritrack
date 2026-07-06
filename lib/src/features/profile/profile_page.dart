@@ -1,23 +1,44 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants.dart';
+import '../../core/l10n/tr.dart';
 import '../../core/theme.dart';
 import '../../core/providers/auth_provider.dart';
+import '../../core/providers/language_provider.dart';
+import '../../core/providers/theme_provider.dart';
 import '../../core/services/seed_service.dart';
+
+// Language display data used only in the picker
+class _LangItem {
+  final String code, native, flag;
+  const _LangItem(this.code, this.native, this.flag);
+}
+
+const _kLangs = [
+  _LangItem('fr', 'Français',  '🇫🇷'),
+  _LangItem('en', 'English',   '🇬🇧'),
+  _LangItem('es', 'Español',   '🇪🇸'),
+  _LangItem('de', 'Deutsch',   '🇩🇪'),
+  _LangItem('zh', '中文',       '🇨🇳'),
+  _LangItem('ar', 'العربية',   '🇸🇦'),
+  _LangItem('it', 'Italiano',  '🇮🇹'),
+  _LangItem('pt', 'Português', '🇵🇹'),
+];
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final t    = Tr.of(context);
     final user = context.watch<AuthProvider>().user;
     if (user == null) return const SizedBox.shrink();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.of(context).background,
       body: CustomScrollView(
         slivers: [
           // ── Gradient AppBar ─────────────────────────────────────────────
@@ -26,17 +47,16 @@ class ProfilePage extends StatelessWidget {
             pinned: true,
             backgroundColor: AppColors.primary,
             foregroundColor: Colors.white,
-            title: const Text('Mon profil'),
+            title: Text(t.pageProfile),
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
-                decoration: const BoxDecoration(
-                    gradient: AppColors.headerGradient),
+                decoration: BoxDecoration(
+                    gradient: AppColors.of(context).headerGradient),
                 child: SafeArea(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const SizedBox(height: 40),
-                      // Avatar
                       Container(
                         width: 72,
                         height: 72,
@@ -52,7 +72,7 @@ class ProfilePage extends StatelessWidget {
                             user.name.isNotEmpty
                                 ? user.name[0].toUpperCase()
                                 : '?',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
                               fontSize: 28,
                               fontWeight: FontWeight.w800,
@@ -67,7 +87,7 @@ class ProfilePage extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         user.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.white,
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -97,8 +117,8 @@ class ProfilePage extends StatelessWidget {
                             color: AppColors.primary.withValues(alpha: 0.3)),
                       ),
                       child: Text(
-                        kGoalLabels[user.goal] ?? user.goal!,
-                        style: const TextStyle(
+                        t.goalLabels[user.goal] ?? user.goal!,
+                        style: TextStyle(
                           color: AppColors.primary,
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
@@ -112,26 +132,26 @@ class ProfilePage extends StatelessWidget {
                 // ── Daily target card ───────────────────────────────────────
                 if (user.dailyCalories != null)
                   _ProfileCard(
-                    title: 'Besoins journaliers',
+                    title: t.dailyNeeds,
                     icon: Icons.local_fire_department_outlined,
                     delay: 120,
                     child: Column(children: [
-                      _TargetRow('Calories',
+                      _TargetRow(t.calories,
                           '${user.dailyCalories!.toStringAsFixed(0)} kcal',
                           AppColors.primary),
                       const SizedBox(height: 10),
                       _TargetRow(
-                          'Protéines',
+                          t.proteins,
                           '${user.proteinTarget?.toStringAsFixed(0) ?? '-'}g',
                           const Color(0xFF4A90D9)),
                       const SizedBox(height: 10),
                       _TargetRow(
-                          'Glucides',
+                          t.carbs,
                           '${user.carbsTarget?.toStringAsFixed(0) ?? '-'}g',
                           AppColors.primaryLight),
                       const SizedBox(height: 10),
                       _TargetRow(
-                          'Lipides',
+                          t.fats,
                           '${user.fatTarget?.toStringAsFixed(0) ?? '-'}g',
                           AppColors.orange),
                     ]),
@@ -141,53 +161,69 @@ class ProfilePage extends StatelessWidget {
 
                 // ── Physical data card ──────────────────────────────────────
                 _ProfileCard(
-                  title: 'Données physiques',
+                  title: t.physicalData,
                   icon: Icons.person_outline_rounded,
                   delay: 200,
                   child: Column(children: [
                     Row(children: [
                       Expanded(
-                          child: _InfoTile(Icons.cake_outlined, 'Âge',
-                              user.age != null ? '${user.age} ans' : '-')),
+                          child: _InfoTile(
+                              Icons.cake_outlined,
+                              t.ageLabel,
+                              user.age != null
+                                  ? '${user.age} ${t.years}'
+                                  : '-')),
                       Expanded(
                           child: _InfoTile(
                               user.sex == 'male'
                                   ? Icons.male_rounded
                                   : Icons.female_rounded,
-                              'Sexe',
-                              kSexLabels[user.sex] ?? '-')),
+                              t.sexLabel,
+                              t.sexLabels[user.sex] ?? '-')),
                     ]),
                     const SizedBox(height: 14),
                     Row(children: [
                       Expanded(
                           child: _InfoTile(
                               Icons.monitor_weight_outlined,
-                              'Poids',
+                              t.weightLabel,
                               user.weight != null
                                   ? '${user.weight} kg'
                                   : '-')),
                       Expanded(
                           child: _InfoTile(
                               Icons.height,
-                              'Taille',
+                              t.heightLabel,
                               user.height != null
                                   ? '${user.height} cm'
                                   : '-')),
                     ]),
                     if (user.activityLevel != null) ...[
                       const SizedBox(height: 14),
-                      _InfoTile(Icons.directions_run_rounded, 'Activité',
-                          kActivityLabels[user.activityLevel] ?? '-'),
+                      _InfoTile(
+                          Icons.directions_run_rounded,
+                          t.activityLabel,
+                          t.activityLabels[user.activityLevel] ?? '-'),
                     ],
                   ]),
                 ),
 
                 const SizedBox(height: 12),
 
+                // ── Language picker card ────────────────────────────────────
+                _LanguageCard(t: t),
+
+                const SizedBox(height: 12),
+
+                // ── Theme toggle ────────────────────────────────────────────
+                _ThemeToggleCard(),
+
+                const SizedBox(height: 12),
+
                 // ── Restrictions ────────────────────────────────────────────
                 if (user.restrictions.isNotEmpty)
                   _ProfileCard(
-                    title: 'Restrictions alimentaires',
+                    title: t.dietRestrictions,
                     icon: Icons.spa_outlined,
                     delay: 280,
                     child: Wrap(
@@ -206,7 +242,7 @@ class ProfilePage extends StatelessWidget {
                                           .withValues(alpha: 0.25)),
                                 ),
                                 child: Text(r,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                         fontSize: 12,
                                         color: AppColors.primary,
                                         fontWeight: FontWeight.w600)),
@@ -217,13 +253,13 @@ class ProfilePage extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
-                // ── Section admin (visible uniquement pour leavthink@gmail.com) ──
+                // ── Admin section (leavthink@gmail.com only) ─────────────────
                 if (user.email == 'leavthink@gmail.com')
                   _AdminSection(),
 
                 const SizedBox(height: 12),
 
-                // ── Actions ─────────────────────────────────────────────────
+                // ── Edit profile button ─────────────────────────────────────
                 GestureDetector(
                   onTap: () => context.go(kRouteProfileSetup),
                   child: Container(
@@ -238,12 +274,12 @@ class ProfilePage extends StatelessWidget {
                             offset: const Offset(0, 4)),
                       ],
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.edit_outlined, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text('Modifier mon profil',
+                        const SizedBox(width: 8),
+                        Text(t.editProfile,
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -257,12 +293,12 @@ class ProfilePage extends StatelessWidget {
                 const SizedBox(height: 10),
 
                 OutlinedButton.icon(
-                  onPressed: () => _confirmLogout(context),
-                  icon: const Icon(Icons.logout_rounded, color: AppColors.red),
-                  label: const Text('Se déconnecter',
+                  onPressed: () => _confirmLogout(context, t),
+                  icon: Icon(Icons.logout_rounded, color: AppColors.red),
+                  label: Text(t.logout,
                       style: TextStyle(color: AppColors.red)),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.red),
+                    side: BorderSide(color: AppColors.red),
                     minimumSize: const Size(double.infinity, 54),
                   ),
                 ).animate(delay: 380.ms).fade(),
@@ -272,13 +308,13 @@ class ProfilePage extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.divider.withValues(alpha: 0.5),
+                    color: AppColors.of(context).divider.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
+                  child: Text(
                     'NutriTrack est un outil d\'aide au suivi nutritionnel. Il ne remplace pas les conseils d\'un professionnel de santé.',
                     style: TextStyle(
-                        fontSize: 11, color: AppColors.textSecondary),
+                        fontSize: 11, color: AppColors.of(context).textSecondary),
                     textAlign: TextAlign.center,
                   ),
                 ).animate(delay: 420.ms).fade(),
@@ -292,17 +328,16 @@ class ProfilePage extends StatelessWidget {
     );
   }
 
-  void _confirmLogout(BuildContext context) {
+  void _confirmLogout(BuildContext context, Tr t) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Se déconnecter ?'),
-        content: const Text(
-            'Vous devrez vous reconnecter pour accéder à votre compte.'),
+        title: Text(t.logoutConfirm),
+        content: Text(t.logoutBody),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Annuler')),
+              child: Text(t.cancel)),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
@@ -311,11 +346,210 @@ class ProfilePage extends StatelessWidget {
             style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.red,
                 minimumSize: const Size(100, 44)),
-            child: const Text('Déconnecter'),
+            child: Text(t.logout),
           ),
         ],
       ),
     );
+  }
+}
+
+// ── Language card ─────────────────────────────────────────────────────────────
+
+class _LanguageCard extends StatelessWidget {
+  final Tr t;
+  const _LanguageCard({required this.t});
+
+  @override
+  Widget build(BuildContext context) {
+    final lang     = context.watch<LanguageProvider>();
+    final current  = _kLangs.firstWhere(
+      (l) => l.code == lang.code,
+      orElse: () => const _LangItem('fr', 'Français', '🇫🇷'),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.of(context).surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.of(context).divider),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(Icons.language_rounded,
+              color: AppColors.primary, size: 18),
+          const SizedBox(width: 8),
+          Text(t.language,
+              style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.of(context).textPrimary)),
+        ]),
+        const SizedBox(height: 14),
+        GestureDetector(
+          onTap: () => _showPicker(context),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.2)),
+            ),
+            child: Row(children: [
+              Text(current.flag,
+                  style: TextStyle(fontSize: 22),
+                  textScaler: TextScaler.noScaling),
+              const SizedBox(width: 12),
+              Text(current.native,
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.of(context).textPrimary)),
+              const Spacer(),
+              Icon(Icons.chevron_right_rounded,
+                  color: AppColors.of(context).textSecondary, size: 20),
+            ]),
+          ),
+        ),
+      ]),
+    ).animate(delay: 240.ms).fade(duration: 400.ms).slideY(begin: 0.08, end: 0);
+  }
+
+  void _showPicker(BuildContext context) {
+    final langProv = context.read<LanguageProvider>();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.of(context).surface,
+      isScrollControlled: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.75,
+      ),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) {
+        final bottomPad = MediaQuery.of(ctx).padding.bottom;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(16, 12, 16, bottomPad + 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Handle
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.of(context).divider,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(t.changeLanguage,
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.of(context).textPrimary)),
+              const SizedBox(height: 8),
+              // Liste scrollable
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _kLangs.length,
+                  itemBuilder: (_, i) {
+                    final l        = _kLangs[i];
+                    final selected = l.code == langProv.code;
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Text(l.flag,
+                          style: TextStyle(fontSize: 24),
+                          textScaler: TextScaler.noScaling),
+                      title: Text(l.native,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: selected
+                                  ? AppColors.primary
+                                  : AppColors.of(context).textPrimary)),
+                      trailing: selected
+                          ? Icon(Icons.check_rounded,
+                              color: AppColors.primary)
+                          : null,
+                      onTap: () {
+                        langProv.setLanguage(l.code);
+                        Navigator.pop(ctx);
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// ── Theme toggle card ─────────────────────────────────────────────────────────
+
+class _ThemeToggleCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final themeProv = context.watch<ThemeProvider>();
+    final isDark = themeProv.isDark;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.of(context).surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.of(context).divider),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+        leading: Icon(
+          isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+          color: AppColors.primary,
+        ),
+        title: Text(
+          isDark ? 'Mode sombre' : 'Mode clair',
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            color: AppColors.of(context).textPrimary,
+          ),
+        ),
+        subtitle: Text(
+          isDark ? 'Appuyer pour passer en mode clair' : 'Appuyer pour passer en mode sombre',
+          style: TextStyle(
+            fontSize: 12,
+            color: AppColors.of(context).textSecondary,
+          ),
+        ),
+        trailing: Switch(
+          value: isDark,
+          onChanged: (_) => context.read<ThemeProvider>().toggle(),
+          activeThumbColor: AppColors.primary,
+        ),
+        onTap: () => context.read<ThemeProvider>().toggle(),
+      ),
+    ).animate(delay: const Duration(milliseconds: 260)).fade(duration: 400.ms).slideY(begin: 0.08, end: 0);
   }
 }
 
@@ -338,9 +572,9 @@ class _ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.of(context).surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.of(context).divider),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.05),
@@ -354,11 +588,12 @@ class _ProfileCard extends StatelessWidget {
         Row(children: [
           Icon(icon, color: AppColors.primary, size: 18),
           const SizedBox(width: 8),
-          Text(title, style: const TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
-          )),
+          Text(title,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppColors.of(context).textPrimary,
+              )),
         ]),
         const SizedBox(height: 14),
         child,
@@ -379,8 +614,8 @@ class _TargetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       Text(label,
-          style: const TextStyle(
-              fontSize: 14, color: AppColors.textSecondary)),
+          style: TextStyle(
+              fontSize: 14, color: AppColors.of(context).textSecondary)),
       Text(value,
           style: TextStyle(
               fontSize: 14, fontWeight: FontWeight.w700, color: color)),
@@ -413,21 +648,22 @@ class _AdminSectionState extends State<_AdminSection> {
 
   @override
   Widget build(BuildContext context) {
+    final t = Tr.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.of(context).surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            const Icon(Icons.admin_panel_settings_outlined,
+          const Row(children: [
+            Icon(Icons.admin_panel_settings_outlined,
                 color: AppColors.primary, size: 18),
-            const SizedBox(width: 8),
-            const Text('Administration',
+            SizedBox(width: 8),
+            Text('Administration',
                 style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -443,9 +679,9 @@ class _AdminSectionState extends State<_AdminSection> {
                       width: 16, height: 16,
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white))
-                  : const Icon(Icons.restaurant_menu_rounded),
+                  : Icon(Icons.restaurant_menu_rounded),
               label: Text(_loading
-                  ? 'Chargement…'
+                  ? t.loading
                   : 'Peupler les aliments camerounais'),
               style: ElevatedButton.styleFrom(
                   minimumSize: const Size(double.infinity, 46)),
@@ -487,10 +723,10 @@ class _InfoTile extends StatelessWidget {
       const SizedBox(width: 8),
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
-            style: const TextStyle(
-                fontSize: 11, color: AppColors.textSecondary)),
+            style: TextStyle(
+                fontSize: 11, color: AppColors.of(context).textSecondary)),
         Text(value,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 14, fontWeight: FontWeight.w600)),
       ]),
     ]);

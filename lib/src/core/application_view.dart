@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/auth_provider.dart';
 import 'providers/language_provider.dart';
+import 'providers/theme_provider.dart';
 import 'routing/app_router.dart';
 import 'theme.dart';
 import '../features/splash/splash_screen.dart';
+
+/// All locales supported by the app.
+const _kSupportedLocales = [
+  Locale('fr'), Locale('en'), Locale('es'), Locale('de'),
+  Locale('zh'), Locale('ar'), Locale('it'), Locale('pt'),
+];
 
 class ApplicationView extends StatefulWidget {
   const ApplicationView({super.key});
@@ -28,7 +36,6 @@ class _ApplicationViewState extends State<ApplicationView> {
     auth.initialize();
     lang.initialize();
 
-    // Keep splash visible for at least 2.6 s so animations play fully
     Future.delayed(const Duration(milliseconds: 2600), () {
       if (mounted) setState(() => _minSplashDone = true);
     });
@@ -36,17 +43,30 @@ class _ApplicationViewState extends State<ApplicationView> {
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
-    final lang = context.watch<LanguageProvider>();
+    final auth      = context.watch<AuthProvider>();
+    final lang      = context.watch<LanguageProvider>();
+    final themeMode = context.watch<ThemeProvider>().mode;
 
     final showSplash = !_minSplashDone ||
         auth.status == AuthStatus.unknown ||
         lang.status == LanguageStatus.unknown;
 
+    // Delegates needed for date pickers, RTL layout (Arabic), etc.
+    const delegates = [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ];
+
     if (showSplash) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: themeMode,
+        locale: lang.locale,
+        supportedLocales: _kSupportedLocales,
+        localizationsDelegates: delegates,
         home: const SplashScreen(),
       );
     }
@@ -54,8 +74,13 @@ class _ApplicationViewState extends State<ApplicationView> {
     return MaterialApp.router(
       title: 'NutriTrack',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: themeMode,
       routerConfig: _router,
+      locale: lang.locale,
+      supportedLocales: _kSupportedLocales,
+      localizationsDelegates: delegates,
     );
   }
 }

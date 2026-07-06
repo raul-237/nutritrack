@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme.dart';
 
@@ -32,53 +32,18 @@ class _SplashScreenState extends State<SplashScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(gradient: AppColors.splashGradient),
+        decoration: BoxDecoration(gradient: AppColors.of(context).splashGradient),
         child: SafeArea(
           child: Column(
             children: [
               const Spacer(flex: 2),
 
               // ── Logo ──────────────────────────────────────────────────────
-              SizedBox(
-                width: 120,
-                height: 110,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    ShaderMask(
-                      shaderCallback: (b) => const LinearGradient(
-                        colors: [Color(0xFF1A6B4E), Color(0xFF3FD9A0)],
-                        begin: Alignment.bottomLeft,
-                        end: Alignment.topRight,
-                      ).createShader(b),
-                      child: const Text(
-                        'N',
-                        style: TextStyle(
-                          fontSize: 110,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                          height: 1.0,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      top: 8,
-                      child: Icon(
-                        Icons.eco_rounded,
-                        color: const Color(0xFF56E0A8),
-                        size: 44,
-                        shadows: const [
-                          Shadow(
-                            color: Color(0xFF3FD9A0),
-                            blurRadius: 18,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+              Image.asset(
+                'assets/images/logo.png',
+                width: 130,
+                height: 130,
+                fit: BoxFit.contain,
               )
                   .animate()
                   .scale(

@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../core/constants.dart';
+import '../../core/l10n/tr.dart';
 import '../../core/models/meal_model.dart';
 import '../../core/theme.dart';
 
@@ -12,16 +12,17 @@ class MealCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t           = Tr.of(context);
     final healthColor = AppColors.healthColor(meal.healthScore);
-    final mealLabel   = kMealTypeLabels[meal.mealType] ?? meal.mealType;
+    final mealLabel   = t.mealTypeLabels[meal.mealType] ?? meal.mealType;
     final mealIcon    = _mealIcon(meal.mealType);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.of(context).surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.of(context).divider),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.05),
@@ -35,7 +36,7 @@ class MealCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
-          onTap: () => _showDetail(context),
+          onTap: () => _showDetail(context, t),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(children: [
@@ -89,22 +90,23 @@ class MealCard extends StatelessWidget {
                 children: [
                   Text(
                     meal.totalCalories.toStringAsFixed(0),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.textPrimary,
+                      color: AppColors.of(context).textPrimary,
                     ),
                   ),
-                  const Text('kcal',
+                  Text('kcal',
                       style: TextStyle(
-                          fontSize: 11, color: AppColors.textSecondary)),
+                          fontSize: 11, color: AppColors.of(context).textSecondary)),
                   if (onDelete != null)
                     GestureDetector(
-                      onTap: () => _confirmDelete(context),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _confirmDelete(context, t),
                       child: Padding(
-                        padding: const EdgeInsets.only(top: 4),
+                        padding: const EdgeInsets.fromLTRB(12, 8, 0, 0),
                         child: Icon(Icons.delete_outline_rounded,
-                            color: Colors.grey.shade400, size: 18),
+                            color: Colors.grey.shade400, size: 22),
                       ),
                     ),
                 ],
@@ -125,17 +127,16 @@ class MealCard extends StatelessWidget {
     }
   }
 
-  void _confirmDelete(BuildContext context) {
+  void _confirmDelete(BuildContext context, Tr t) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Supprimer ce repas ?'),
-        content:
-            const Text('Cette action est irréversible.'),
+        title: Text(t.deleteMealQ),
+        content: Text(t.irreversible),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Annuler')),
+              child: Text(t.cancel)),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(ctx);
@@ -144,18 +145,18 @@ class MealCard extends StatelessWidget {
             style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.red,
                 minimumSize: const Size(80, 44)),
-            child: const Text('Supprimer'),
+            child: Text(t.delete),
           ),
         ],
       ),
     );
   }
 
-  void _showDetail(BuildContext context) {
+  void _showDetail(BuildContext context, Tr t) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.of(context).surface,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
       builder: (ctx) => DraggableScrollableSheet(
@@ -175,21 +176,21 @@ class MealCard extends StatelessWidget {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
-                    color: AppColors.divider,
+                    color: AppColors.of(context).divider,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               Row(children: [
-                Text(kMealTypeLabels[meal.mealType] ?? meal.mealType,
+                Text(t.mealTypeLabels[meal.mealType] ?? meal.mealType,
                     style: Theme.of(context).textTheme.titleLarge),
                 const Spacer(),
                 _HealthBadge(score: meal.healthScore, large: true),
               ]),
               const SizedBox(height: 4),
               Text(
-                '${meal.totalCalories.toStringAsFixed(0)} kcal au total',
-                style: const TextStyle(
+                '${meal.totalCalories.toStringAsFixed(0)} kcal',
+                style: TextStyle(
                     color: AppColors.primary,
                     fontWeight: FontWeight.w700,
                     fontSize: 15),
@@ -216,7 +217,7 @@ class MealCard extends StatelessWidget {
                           style: Theme.of(context).textTheme.bodyMedium),
                       const SizedBox(width: 10),
                       Text('${item.calories.toStringAsFixed(0)} kcal',
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: AppColors.primary)),
                     ]),
@@ -228,7 +229,7 @@ class MealCard extends StatelessWidget {
                     style: TextStyle(
                         fontWeight: FontWeight.w800, fontSize: 16)),
                 Text('${meal.totalCalories.toStringAsFixed(0)} kcal',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 16,
                         color: AppColors.primary)),

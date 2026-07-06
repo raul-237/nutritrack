@@ -1,14 +1,16 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 import '../../core/constants.dart';
+import '../../core/l10n/tr.dart';
 import '../../core/theme.dart';
 import '../../core/models/meal_model.dart';
 import '../../core/providers/auth_provider.dart';
 import '../../core/providers/nutrition_provider.dart';
+import '../../core/utils/food_emoji.dart';
 
 class MealSummaryPage extends StatefulWidget {
   final String? mealId;
@@ -87,10 +89,12 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
     final daySummary  = nutrition.todaySummary;
     final dailyTarget = user?.dailyCalories ?? 2000.0;
 
+    final t = Tr.of(context);
+
     if (meal == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Résumé du repas')),
-        body: const Center(child: Text('Repas introuvable')),
+        appBar: AppBar(title: Text(t.pageMealSummary)),
+        body: Center(child: Text(t.mealNotFound)),
       );
     }
 
@@ -131,7 +135,7 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.of(context).background,
       body: CustomScrollView(
         slivers: [
           // ── Health score banner ───────────────────────────────────────────
@@ -141,10 +145,10 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
             backgroundColor: healthColor,
             foregroundColor: Colors.white,
             leading: IconButton(
-              icon: const Icon(Icons.close_rounded),
+              icon: Icon(Icons.close_rounded),
               onPressed: () => context.go(kRouteDashboard),
             ),
-            title: const Text('Résumé du repas'),
+            title: Text(t.pageMealSummary),
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 decoration: BoxDecoration(
@@ -164,7 +168,7 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                       const SizedBox(height: 40),
                       Text(
                         _healthEmoji(meal.healthScore),
-                        style: const TextStyle(fontSize: 48),
+                        style: TextStyle(fontSize: 48),
                       )
                           .animate()
                           .scale(
@@ -175,7 +179,7 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                       const SizedBox(height: 8),
                       Text(
                         _healthLabel(meal.healthScore),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.white,
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
@@ -248,7 +252,7 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        const Icon(Icons.today_outlined,
+                        Icon(Icons.today_outlined,
                             color: AppColors.primary, size: 18),
                         const SizedBox(width: 8),
                         Text(
@@ -264,7 +268,7 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                           value: dayPct,
                           minHeight: 10,
                           backgroundColor:
-                              AppColors.divider,
+                              AppColors.of(context).divider,
                           valueColor:
                               AlwaysStoppedAnimation(dayBarColor()),
                         ),
@@ -283,9 +287,9 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                           ),
                           Text(
                             'Objectif : ${dailyTarget.toStringAsFixed(0)} kcal',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textSecondary,
+                              color: AppColors.of(context).textSecondary,
                             ),
                           ),
                         ],
@@ -324,10 +328,10 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        const Icon(Icons.pie_chart_outline_rounded,
+                        Icon(Icons.pie_chart_outline_rounded,
                             color: AppColors.primary, size: 18),
                         const SizedBox(width: 8),
-                        Text('Répartition des macros (ce repas)',
+                        Text('${t.proteins} / ${t.carbs} / ${t.fats}',
                             style: Theme.of(context).textTheme.titleMedium),
                       ]),
                       const SizedBox(height: 16),
@@ -346,13 +350,13 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              _MacroLegend('Protéines',
+                              _MacroLegend(t.proteins,
                                   meal.totalProteins, const Color(0xFF4A90D9)),
                               const SizedBox(height: 12),
-                              _MacroLegend('Glucides',
+                              _MacroLegend(t.carbs,
                                   meal.totalCarbs, AppColors.primary),
                               const SizedBox(height: 12),
-                              _MacroLegend('Lipides',
+                              _MacroLegend(t.fats,
                                   meal.totalFats, AppColors.orange),
                             ],
                           ),
@@ -373,10 +377,10 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(children: [
-                        const Icon(Icons.restaurant_outlined,
+                        Icon(Icons.restaurant_outlined,
                             color: AppColors.primary, size: 18),
                         const SizedBox(width: 8),
-                        Text('Aliments consommés',
+                        Text(t.foodsConsumed,
                             style: Theme.of(context).textTheme.titleMedium),
                       ]),
                       const SizedBox(height: 12),
@@ -390,8 +394,12 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                                       .withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: const Icon(Icons.local_dining,
-                                    color: AppColors.primary, size: 18),
+                                child: Center(
+                                  child: Text(
+                                    foodEmoji(item.foodName),
+                                    style: TextStyle(fontSize: 18),
+                                  ),
+                                ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -400,23 +408,23 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                                       CrossAxisAlignment.start,
                                   children: [
                                     Text(item.foodName,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                             fontWeight: FontWeight.w600)),
                                     Text(
                                       '${item.quantityG.toStringAsFixed(0)}g  ·  '
                                       'P:${item.proteins.toStringAsFixed(1)}g  '
                                       'G:${item.carbs.toStringAsFixed(1)}g  '
                                       'L:${item.fats.toStringAsFixed(1)}g',
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           fontSize: 11,
-                                          color: AppColors.textSecondary),
+                                          color: AppColors.of(context).textSecondary),
                                     ),
                                   ],
                                 ),
                               ),
                               Text(
                                 '${item.calories.toStringAsFixed(0)} kcal',
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.primary),
                               ),
@@ -432,7 +440,7 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                                     fontSize: 15)),
                             Text(
                               '${meal.totalCalories.toStringAsFixed(0)} kcal',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontWeight: FontWeight.w800,
                                   fontSize: 15,
                                   color: AppColors.primary),
@@ -463,12 +471,12 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                         ),
                       ],
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.home_rounded, color: Colors.white),
-                        SizedBox(width: 8),
-                        Text('Retour au tableau de bord',
+                        const SizedBox(width: 8),
+                        Text(t.backToDashboard,
                             style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
@@ -486,8 +494,8 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
 
                 OutlinedButton.icon(
                   onPressed: () => context.push(kRouteAddMeal),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Ajouter un autre repas'),
+                  icon: Icon(Icons.add_rounded),
+                  label: Text(t.addAnotherMeal),
                   style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 54)),
                 )
@@ -499,14 +507,14 @@ class _MealSummaryPageState extends State<MealSummaryPage> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.divider.withValues(alpha: 0.6),
+                    color: AppColors.of(context).divider.withValues(alpha: 0.6),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text(
+                  child: Text(
                     'NutriTrack est un outil d\'aide au suivi. '
                     'Consultez un professionnel de santé avant tout régime.',
                     style: TextStyle(
-                        fontSize: 11, color: AppColors.textSecondary),
+                        fontSize: 11, color: AppColors.of(context).textSecondary),
                     textAlign: TextAlign.center,
                   ),
                 ).animate(delay: 500.ms).fade(),
@@ -566,7 +574,7 @@ class _Mini extends StatelessWidget {
           Text(label,
               style: TextStyle(
                   fontSize: 10,
-                  color: AppColors.textSecondary,
+                  color: AppColors.of(context).textSecondary,
                   fontWeight: FontWeight.w500)),
           Text('${value.toStringAsFixed(0)}g',
               style: TextStyle(
@@ -580,7 +588,7 @@ class _Mini extends StatelessWidget {
           child: LinearProgressIndicator(
             value: t > 0 ? pct : null,
             minHeight: 5,
-            backgroundColor: AppColors.divider,
+            backgroundColor: AppColors.of(context).divider,
             valueColor: AlwaysStoppedAnimation(color),
           ),
         ),
@@ -599,9 +607,9 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.of(context).surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.of(context).divider),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.05),
@@ -664,7 +672,7 @@ class _MacroLegend extends StatelessWidget {
           decoration:
               BoxDecoration(color: color, shape: BoxShape.circle)),
       const SizedBox(width: 8),
-      Text(label, style: const TextStyle(fontSize: 13)),
+      Text(label, style: TextStyle(fontSize: 13)),
       const Spacer(),
       Text('${value.toStringAsFixed(1)}g',
           style: TextStyle(

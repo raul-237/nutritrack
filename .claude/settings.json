@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(where soffice *)",
+      "Bash(where soffice.exe)",
+      "Read(//c/Program Files/LibreOffice/program/**)",
+      "Read(//d/nutritrack/nutritrack/lib/src/core/models/**)",
+      "Read(//d/nutritrack/nutritrack/lib/src/core/providers/**)"
+    ]
+  }
+}

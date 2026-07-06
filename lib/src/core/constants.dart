@@ -8,7 +8,8 @@ const String kRouteAddMeal = '/add-meal';
 const String kRouteMealSummary = '/meal-summary';
 const String kRouteJournal = '/journal';
 const String kRouteProfile = '/profile';
-const String kRoutePlan = '/plan';
+const String kRoutePlan          = '/plan';
+const String kRouteNotifications = '/notifications';
 
 // ── Nutritional labels ───────────────────────────────────────────────────────
 const Map<String, String> kMealTypeLabels = {

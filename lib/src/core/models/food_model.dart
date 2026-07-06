@@ -11,6 +11,8 @@ class FoodModel {
   final String description;
   /// Realistic portion size for this food in grams (used as dialog default).
   final double typicalServingG;
+  /// True when this food was created by the user instead of coming from the seeded catalog.
+  final bool isCustom;
 
   const FoodModel({
     required this.id,
@@ -24,9 +26,11 @@ class FoodModel {
     required this.isLocal,
     required this.description,
     this.typicalServingG = 100,
+    this.isCustom = false,
   });
 
-  factory FoodModel.fromFirestore(String id, Map<String, dynamic> data) =>
+  factory FoodModel.fromFirestore(String id, Map<String, dynamic> data,
+          {bool isCustom = false}) =>
       FoodModel(
         id:               id,
         name:             data['name']              as String? ?? '',
@@ -39,7 +43,21 @@ class FoodModel {
         isLocal:          data['is_local']             as bool? ?? false,
         description:      data['description']          as String? ?? '',
         typicalServingG:  (data['typical_serving_g']   as num?)?.toDouble() ?? 100,
+        isCustom:         isCustom,
       );
+
+  Map<String, dynamic> toFirestoreMap() => {
+    'name':               name,
+    'category':           category,
+    'calories_per_100g':  caloriesPer100g,
+    'proteins_per_100g':  proteinsPer100g,
+    'carbs_per_100g':     carbsPer100g,
+    'fats_per_100g':      fatsPer100g,
+    'fiber_per_100g':     fiberPer100g,
+    'is_local':           isLocal,
+    'description':        description,
+    'typical_serving_g':  typicalServingG,
+  };
 
   double caloriesForQty(double grams) => caloriesPer100g * grams / 100;
   double proteinsForQty(double grams) => proteinsPer100g * grams / 100;

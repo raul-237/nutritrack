@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rapport de Projet — NutriTrack</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1a2e; background: #f8f9fa; line-height: 1.7; }
+  .page { max-width: 900px; margin: 0 auto; padding: 40px 48px; background: #fff; }
+
+  /* Cover */
+  .cover {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; background: #ffffff; color: #1a1a2e; padding: 50px 50px; page-break-after: always;
+    border: 1px solid #ddd;
+  }
+  .cover .insts { font-size: 0.95rem; font-weight: 700; letter-spacing: 1px; color: #1a3a4a; margin-bottom: 4px; }
+  .cover .insts-sub { font-size: 0.8rem; color: #777; margin-bottom: 28px; }
+  .cover-logo { width: 80px; height: 80px; border-radius: 18px; background: linear-gradient(135deg,#1a7a5a,#3fd9a0);
+    display:flex; align-items:center; justify-content:center; font-size: 38px; margin-bottom: 22px;
+    box-shadow: 0 10px 30px rgba(63,217,160,0.3); }
+  .cover h1 { font-size: 2.3rem; font-weight: 800; color: #1a3a4a; margin-bottom: 4px; }
+  .cover .subtitle { font-size: 1rem; color: #555; margin-bottom: 6px; }
+  .cover .report-type { font-size: 1.05rem; font-weight: 700; color: #1a7a5a; margin: 30px 0 6px; text-transform: uppercase; letter-spacing: 1px; }
+  .cover .report-sub { font-size: 0.9rem; color: #555; margin-bottom: 30px; }
+  .cover-box { border: 1px solid #ddd; border-radius: 10px; padding: 18px 36px; margin: 10px 0; background: #f8f9fa; }
+  .cover-box table { border-collapse: collapse; text-align: left; }
+  .cover-box td { padding: 5px 18px 5px 0; font-size: 0.92rem; color: #333; }
+  .cover-box td:first-child { color: #1a7a5a; font-weight: 700; }
+  .cover-year { margin-top: 30px; font-size: 1rem; font-weight: 700; color: #1a3a4a; }
+
+  /* Front matter pages */
+  .front-page { page-break-after: always; padding: 30px 0; }
+  .front-page h2 { font-size: 1.5rem; color: #1a3a4a; border-bottom: 3px solid #3fd9a0; padding-bottom: 8px; margin-bottom: 22px; }
+  .front-page p { font-size: 0.93rem; margin-bottom: 10px; color: #2c2c3e; }
+
+  /* TOC */
+  .toc-list { list-style: none; }
+  .toc-list > li { margin-bottom: 6px; font-weight: 700; }
+  .toc-list > li > a { color: #1a3a4a; text-decoration: none; font-size: 1rem; }
+  .toc-sub { list-style: none; margin: 4px 0 12px 20px; }
+  .toc-sub li { font-weight: 400; margin-bottom: 3px; }
+  .toc-sub li a { color: #333; text-decoration: none; font-size: 0.88rem; }
+  .toc-sub li a:hover, .toc-list > li > a:hover { color: #3fd9a0; }
+
+  table.simple { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.88rem; }
+  table.simple th { background: #eef6f2; color: #1a3a4a; padding: 8px 12px; text-align: left; border-bottom: 2px solid #3fd9a0; }
+  table.simple td { padding: 7px 12px; border-bottom: 1px solid #eee; }
+
+  /* Sections */
+  section { margin-bottom: 40px; }
+  section.break { page-break-before: always; }
+  .chapter-label { font-size: 0.85rem; font-weight: 700; color: #3fd9a0; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+  h1.chapter-title { font-size: 1.9rem; font-weight: 800; color: #1a3a4a; margin-bottom: 22px; padding-bottom: 10px; border-bottom: 4px solid #3fd9a0; }
+  h2.sec-title { font-size: 1.25rem; font-weight: 800; color: #1a3a4a; border-left: 5px solid #3fd9a0; padding-left: 12px; margin: 28px 0 12px; }
+  h3.sub-title { font-size: 1.05rem; font-weight: 700; color: #1a7a5a; margin: 18px 0 8px; border-bottom: 1px solid #e8f5f0; padding-bottom: 5px; }
+  h4.sub-sub { font-size: 0.95rem; font-weight: 700; color: #444; margin: 14px 0 6px; }
+
+  p { margin-bottom: 11px; font-size: 0.93rem; color: #2c2c3e; text-align: justify; }
+  ul, ol { margin: 6px 0 12px 22px; }
+  li { margin-bottom: 5px; font-size: 0.91rem; color: #2c2c3e; }
+
+  .box { border-radius: 10px; padding: 13px 17px; margin: 14px 0; font-size: 0.88rem; line-height: 1.6; }
+  .box-info  { background: #e8f5ff; border-left: 4px solid #4a90d9; }
+  .box-green { background: #e8faf4; border-left: 4px solid #3fd9a0; }
+  .box-warn  { background: #fff7e6; border-left: 4px solid #f09058; }
+  .box-gray  { background: #f4f4f8; border-left: 4px solid #aaa; }
+  .box strong { display: block; margin-bottom: 4px; }
+
+  pre { background: #0d1b2a; color: #a8d8b9; border-radius: 10px; padding: 14px 18px; font-family: 'Consolas','Courier New',monospace;
+    font-size: 0.78rem; line-height: 1.55; overflow-x: auto; margin: 12px 0; border: 1px solid #1e3a4a; }
+  code { font-family: 'Consolas','Courier New',monospace; background: #e8faf4; color: #1a7a5a; padding: 2px 6px; border-radius: 4px; font-size: 0.83rem; }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.85rem; }
+  th { background: #1a3a4a; color: #fff; padding: 9px 12px; text-align: left; }
+  td { padding: 8px 12px; border-bottom: 1px solid #eee; }
+  tr:nth-child(even) td { background: #f8f9fa; }
+
+  .fig-caption { font-size: 0.8rem; color: #666; text-align: center; font-style: italic; margin-top: 4px; }
+  .fig-num { font-weight: 700; color: #1a7a5a; }
+
+  .pill { display:inline-block; background:#e8faf4; color:#1a7a5a; border:1px solid #3fd9a0; border-radius:12px; padding:2px 10px; font-size:0.76rem; font-weight:700; margin:2px; }
+  .pill-blue{ background:#e8f0ff; color:#4a90d9; border-color:#4a90d9; }
+  .pill-orange{ background:#fff3e6; color:#f09058; border-color:#f09058; }
+  .pill-red{ background:#ffe6e6; color:#e05555; border-color:#e05555; }
+  .pill-gray{ background:#f0f0f0; color:#666; border-color:#ccc; }
+
+  /* Diagram boxes */
+  .diagram { border: 1px dashed #aac; border-radius: 10px; padding: 20px; margin: 16px 0; background: #fafbfc; }
+  .uc-actor { display:inline-block; text-align:center; font-size:0.8rem; color:#1a3a4a; font-weight:700; vertical-align: top; margin: 0 14px; }
+  .uc-actor .icon { font-size: 1.8rem; }
+  .uc-bubble { display:inline-block; background:#e8faf4; border:1.5px solid #3fd9a0; border-radius: 20px; padding: 8px 16px;
+    font-size: 0.78rem; color:#1a7a5a; font-weight:600; margin: 5px; }
+  .class-box { border: 1.5px solid #1a3a4a; border-radius: 8px; margin: 8px; display: inline-block; vertical-align: top; min-width: 200px; }
+  .class-box .ch { background:#1a3a4a; color:#fff; padding:6px 12px; font-weight:700; font-size:0.85rem; border-radius:8px 8px 0 0; }
+  .class-box .cb { padding: 8px 12px; font-size: 0.76rem; font-family: 'Consolas',monospace; color:#333; }
+  .class-box .cb div { padding: 2px 0; border-bottom: 1px solid #f0f0f0; }
+  .seq-actor { display:inline-block; width: 110px; text-align:center; font-size:0.78rem; font-weight:700; color:#1a3a4a; }
+  .seq-row { display:flex; align-items:center; margin: 10px 0; font-size: 0.78rem; }
+  .seq-arrow { flex:1; border-bottom: 2px solid #3fd9a0; position:relative; margin: 0 6px; min-height: 18px; }
+  .seq-arrow .lbl { position:absolute; top:-18px; left:0; right:0; text-align:center; color:#1a7a5a; font-size:0.74rem; }
+  .seq-arrow::after { content:'▶'; position:absolute; right:-2px; top:-8px; color:#3fd9a0; font-size:0.7rem; }
+
+  @media print {
+    body { background: #fff; }
+    .page { padding: 18px 26px; }
+    pre { font-size: 0.72rem; }
+    section.break { page-break-before: always; }
+    .cover { min-height: auto; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ COVER PAGE -->
+<div class="cover">
+  <div class="insts">ISTC — INSTITUT SUPÉRIEUR DE TECHNOLOGIE ET DU COMMERCE</div>
+  <div class="insts-sub">IFPT — Institut de Formation Professionnelle et Technique</div>
+
+  <div class="cover-logo">🥗</div>
+  <h1>NutriTrack</h1>
+  <p class="subtitle">Application mobile de suivi nutritionnel personnalisé</p>
+
+  <div class="report-type">Rapport de Projet de Fin de Formation</div>
+  <p class="report-sub">Présenté en vue de l'obtention du Certificat de Formation au Framework Flutter</p>
+
+  <div class="cover-box">
+    <table>
+      <tr><td>Étudiant</td><td>TAKAM PIETANKO RAOUL JUNIOR</td></tr>
+      <tr><td>Formation</td><td>Développement Mobile — Framework Flutter</td></tr>
+      <tr><td>Encadreur</td><td>[NOM DE L'ENCADREUR]</td></tr>
+      <tr><td>Année académique</td><td>2025 — 2026</td></tr>
+      <tr><td>Niveau</td><td>Licence 3 — Génie Logiciel</td></tr>
+    </table>
+  </div>
+
+  <p class="cover-year">Année de formation 2025 – 2026</p>
+</div>
+
+<!-- ═══════════════════════════════════════════ FRONT MATTER -->
+<div class="page">
+
+<section class="front-page">
+  <h2>Dédicace</h2>
+  <p style="margin-top:40px; text-align:center; font-style:italic;">
+    Je dédie ce travail à ma famille, pour son soutien indéfectible durant tout mon parcours académique,
+    ainsi qu'à toute personne ayant cru en ma capacité à mener ce projet à son terme.
+  </p>
+</section>
+
+<section class="front-page">
+  <h2>Remerciements</h2>
+  <p>
+    Je tiens à exprimer ma profonde gratitude à l'ensemble du corps administratif et pédagogique de l'ISTC et de
+    l'IFPT pour la qualité de la formation dispensée et l'encadrement apporté tout au long de ce cursus en
+    développement mobile.
+  </p>
+  <p>
+    Mes remerciements s'adressent particulièrement à mon encadreur, <strong>[NOM DE L'ENCADREUR]</strong>, pour sa
+    disponibilité, ses conseils techniques avisés et son accompagnement constant dans la réalisation de ce projet.
+  </p>
+  <p>
+    Je remercie également l'ensemble des formateurs qui ont contribué à ma maîtrise du framework Flutter et des
+    technologies associées (Firebase, Dart, gestion d'état réactive), ainsi que mes camarades de promotion pour les
+    échanges enrichissants tout au long de cette formation.
+  </p>
+  <p>
+    Enfin, je remercie ma famille et mes proches pour leur soutien moral et matériel sans lequel ce travail
+    n'aurait pu être mené à bien.
+  </p>
+</section>
+
+<section class="front-page">
+  <h2>Résumé</h2>
+  <p>
+    Le présent rapport décrit la conception et la réalisation de <strong>NutriTrack</strong>, une application
+    mobile de suivi nutritionnel développée avec le framework <strong>Flutter</strong> et le backend
+    <strong>Firebase</strong> (Authentication, Cloud Firestore). L'application permet à un utilisateur de
+    renseigner son profil biométrique, d'obtenir un objectif calorique personnalisé calculé selon la formule de
+    Mifflin-St Jeor, d'enregistrer ses repas quotidiens à partir d'une base d'aliments incluant des produits
+    locaux d'Afrique Centrale, de visualiser son évolution nutritionnelle sur des graphiques interactifs, de
+    recevoir des rappels intelligents programmés et d'être alerté en cas de déséquilibre alimentaire détecté par
+    un module d'analyse des risques sanitaires.
+  </p>
+  <p>
+    Ce document présente successivement le contexte et la problématique ayant motivé le projet, l'étude de
+    l'existant et la spécification des besoins, la conception architecturale et la modélisation du système, les
+    choix technologiques opérés, le détail de l'implémentation des modules fonctionnels, les interfaces de
+    programmation (API) exploitées, la structure de la base de données NoSQL retenue, ainsi que la stratégie de
+    test mise en œuvre pour valider le bon fonctionnement de l'application.
+  </p>
+  <p><strong>Mots-clés :</strong> Flutter, Dart, Firebase, Firestore, nutrition, application mobile, NoSQL, suivi calorique, notifications programmées, internationalisation.</p>
+</section>
+
+<section class="front-page" id="toc">
+  <h2>Table des Matières</h2>
+  <ul class="toc-list">
+    <li><a href="#intro">Introduction Générale</a></li>
+    <li><a href="#ch1">Chapitre 1 — Cadre Général du Projet</a>
+      <ul class="toc-sub">
+        <li><a href="#c1-1">1.1 Contexte général</a></li>
+        <li><a href="#c1-2">1.2 Présentation du problème</a></li>
+        <li><a href="#c1-3">1.3 Problématique</a></li>
+        <li><a href="#c1-4">1.4 Objectifs du projet</a></li>
+        <li><a href="#c1-5">1.5 Méthodologie de travail</a></li>
+        <li><a href="#c1-6">1.6 Planning prévisionnel</a></li>
+      </ul>
+    </li>
+    <li><a href="#ch2">Chapitre 2 — Étude de l'Existant et Spécification des Besoins</a>
+      <ul class="toc-sub">
+        <li><a href="#c2-1">2.1 Étude des solutions existantes</a></li>
+        <li><a href="#c2-2">2.2 Critique de l'existant</a></li>
+        <li><a href="#c2-3">2.3 Solution proposée</a></li>
+        <li><a href="#c2-4">2.4 Identification des acteurs</a></li>
+        <li><a href="#c2-5">2.5 Besoins fonctionnels</a></li>
+        <li><a href="#c2-6">2.6 Besoins non-fonctionnels</a></li>
+        <li><a href="#c2-7">2.7 Diagramme de cas d'utilisation</a></li>
+      </ul>
+    </li>
+    <li><a href="#ch3">Chapitre 3 — Conception du Système</a>
+      <ul class="toc-sub">
+        <li><a href="#c3-1">3.1 Choix technologiques</a></li>
+        <li><a href="#c3-2">3.2 Architecture générale</a></li>
+        <li><a href="#c3-3">3.3 Architecture logicielle détaillée</a></li>
+        <li><a href="#c3-4">3.4 Diagramme de classes</a></li>
+        <li><a href="#c3-5">3.5 Diagrammes de séquence</a></li>
+        <li><a href="#c3-6">3.6 Conception de la base de données</a></li>
+        <li><a href="#c3-7">3.7 Maquettes des interfaces</a></li>
+      </ul>
+    </li>
+    <li><a href="#ch4">Chapitre 4 — Réalisation et Implémentation</a>
+      <ul class="toc-sub">
+        <li><a href="#c4-1">4.1 Environnement de développement</a></li>
+        <li><a href="#c4-2">4.2 API et bibliothèques utilisées</a></li>
+        <li><a href="#c4-3">4.3 Modules fonctionnels réalisés</a></li>
+        <li><a href="#c4-4">4.4 Algorithmes clés</a></li>
+        <li><a href="#c4-5">4.5 Sécurité</a></li>
+        <li><a href="#c4-6">4.6 Internationalisation</a></li>
+        <li><a href="#c4-7">4.7 Difficultés rencontrées</a></li>
+      </ul>
+    </li>
+    <li><a href="#ch5">Chapitre 5 — Tests et Validation</a>
+      <ul class="toc-sub">
+        <li><a href="#c5-1">5.1 Stratégie de test</a></li>
+        <li><a href="#c5-2">5.2 Cas de tests fonctionnels</a></li>
+        <li><a href="#c5-3">5.3 Résultats et bilan</a></li>
+      </ul>
+    </li>
+    <li><a href="#conclusion">Conclusion Générale et Perspectives</a></li>
+    <li><a href="#biblio">Bibliographie et Webographie</a></li>
+    <li><a href="#annexes">Annexes</a></li>
+  </ul>
+</section>
+
+<section class="front-page">
+  <h2>Liste des Figures</h2>
+  <table class="simple">
+    <tr><th>N°</th><th>Titre</th></tr>
+    <tr><td>1.1</td><td>Diagramme de Gantt prévisionnel du projet</td></tr>
+    <tr><td>2.1</td><td>Tableau comparatif des solutions existantes</td></tr>
+    <tr><td>2.2</td><td>Diagramme de cas d'utilisation général</td></tr>
+    <tr><td>3.1</td><td>Architecture en couches de l'application</td></tr>
+    <tr><td>3.2</td><td>Diagramme de classes simplifié (modèles de données)</td></tr>
+    <tr><td>3.3</td><td>Diagramme de séquence — Authentification</td></tr>
+    <tr><td>3.4</td><td>Diagramme de séquence — Enregistrement d'un repas</td></tr>
+    <tr><td>3.5</td><td>Diagramme de séquence — Cycle de notifications</td></tr>
+    <tr><td>3.6</td><td>Schéma de la base de données Firestore</td></tr>
+    <tr><td>4.1</td><td>Cycle de notifications par créneau repas</td></tr>
+    <tr><td>4.2</td><td>Schéma des identifiants de notifications</td></tr>
+  </table>
+</section>
+
+<section class="front-page">
+  <h2>Liste des Tableaux</h2>
+  <table class="simple">
+    <tr><th>N°</th><th>Titre</th></tr>
+    <tr><td>2.1</td><td>Comparatif fonctionnel des applications existantes</td></tr>
+    <tr><td>2.2</td><td>Liste des acteurs du système</td></tr>
+    <tr><td>2.3</td><td>Besoins fonctionnels par module</td></tr>
+    <tr><td>3.1</td><td>Dépendances techniques principales (pubspec.yaml)</td></tr>
+    <tr><td>3.2</td><td>Structure de la collection <code>users</code></td></tr>
+    <tr><td>3.3</td><td>Structure de la collection <code>meals</code></td></tr>
+    <tr><td>4.1</td><td>Pages et niveaux de complexité</td></tr>
+    <tr><td>4.2</td><td>Services développés</td></tr>
+    <tr><td>4.3</td><td>Conditions de risques sanitaires détectées</td></tr>
+    <tr><td>5.1</td><td>Cas de tests fonctionnels et résultats</td></tr>
+  </table>
+</section>
+
+<section class="front-page">
+  <h2>Liste des Abréviations</h2>
+  <table class="simple">
+    <tr><th>Abréviation</th><th>Signification</th></tr>
+    <tr><td>API</td><td>Application Programming Interface (Interface de Programmation Applicative)</td></tr>
+    <tr><td>BMR</td><td>Basal Metabolic Rate (Métabolisme de Base)</td></tr>
+    <tr><td>TDEE</td><td>Total Daily Energy Expenditure (Dépense Énergétique Totale Journalière)</td></tr>
+    <tr><td>UML</td><td>Unified Modeling Language (Langage de Modélisation Unifié)</td></tr>
+    <tr><td>NoSQL</td><td>Not Only SQL — base de données non-relationnelle</td></tr>
+    <tr><td>UI/UX</td><td>User Interface / User Experience</td></tr>
+    <tr><td>JSON</td><td>JavaScript Object Notation</td></tr>
+    <tr><td>JWT</td><td>JSON Web Token</td></tr>
+    <tr><td>SDK</td><td>Software Development Kit</td></tr>
+    <tr><td>CRUD</td><td>Create, Read, Update, Delete</td></tr>
+    <tr><td>RTL</td><td>Right To Left (sens d'écriture droite-à-gauche)</td></tr>
+    <tr><td>FAB</td><td>Floating Action Button</td></tr>
+    <tr><td>kcal</td><td>Kilocalorie</td></tr>
+    <tr><td>i18n</td><td>Internationalisation</td></tr>
+  </table>
+</section>
+
+</div><!-- close front matter .page -->
+
+<!-- ═══════════════════════════════════════════ INTRODUCTION -->
+<div class="page">
+<section id="intro" class="break">
+<h1 class="chapter-title">Introduction Générale</h1>
+
+<p>
+L'alimentation constitue l'un des déterminants majeurs de la santé humaine. Une mauvaise gestion des apports
+nutritionnels quotidiens — qu'il s'agisse d'excès calorique, de déséquilibre entre macronutriments ou de carences
+spécifiques — figure parmi les principales causes de maladies chroniques telles que l'obésité, le diabète de type 2,
+l'hypertension artérielle ou les pathologies cardiovasculaires. Dans un contexte où les habitudes alimentaires
+évoluent rapidement, en particulier en milieu urbain africain, disposer d'un outil numérique accessible permettant
+de suivre et de comprendre sa consommation alimentaire au quotidien représente un enjeu de santé publique autant
+qu'une opportunité technologique.
+</p>
+
+<p>
+C'est dans cette optique que s'inscrit le projet <strong>NutriTrack</strong>, une application mobile de suivi
+nutritionnel développée dans le cadre de notre formation au framework <strong>Flutter</strong>, en vue de
+l'obtention du certificat de fin de formation délivré conjointement par l'ISTC et l'IFPT. Le cahier des charges
+initial du projet, fourni sous forme de spécification (document <em>Projet2_Suivi_Nutritionnel.pdf</em>),
+suggérait une réalisation reposant sur les technologies web classiques (HTML/CSS/Bootstrap). Après analyse des
+besoins — portabilité, expérience utilisateur fluide, fonctionnement hors-ligne partiel, notifications natives — le
+choix s'est porté sur une application mobile multiplateforme développée avec Flutter, accompagnée d'un backend
+Cloud (Firebase), jugée plus adaptée aux contraintes réelles d'usage d'un public mobile.
+</p>
+
+<p>
+Le présent rapport a pour objectif de documenter de manière exhaustive l'ensemble du processus ayant conduit à la
+réalisation de cette application : de l'analyse du problème et de la définition des besoins, jusqu'à
+l'implémentation technique détaillée, en passant par la conception architecturale, la modélisation du système et
+la validation par les tests. Il se structure en cinq chapitres :
+</p>
+
+<ul>
+  <li><strong>Le Chapitre 1</strong> présente le cadre général du projet : contexte, problématique, objectifs et
+  méthodologie de travail adoptée ;</li>
+  <li><strong>Le Chapitre 2</strong> dresse un état de l'art des solutions existantes, en dégage les limites pour
+  notre contexte d'usage, et formalise le cahier des charges fonctionnel et non-fonctionnel de NutriTrack ;</li>
+  <li><strong>Le Chapitre 3</strong> détaille la conception du système : choix technologiques justifiés,
+  architecture logicielle, modélisation UML et conception de la base de données ;</li>
+  <li><strong>Le Chapitre 4</strong> décrit en détail l'implémentation réalisée, les interfaces de programmation
+  (API) mobilisées, les algorithmes développés et les difficultés rencontrées ;</li>
+  <li><strong>Le Chapitre 5</strong> présente la stratégie de validation retenue ainsi que les résultats des tests
+  effectués sur l'application.</li>
+</ul>
+
+<p>
+Le document se conclut par un bilan global du projet, une ouverture sur les perspectives d'évolution envisagées,
+ainsi que les références bibliographiques et techniques ayant servi de support à la réalisation.
+</p>
+</section>
+
+<!-- ═══════════════════════════════════════════ CHAPITRE 1 -->
+<section id="ch1" class="break">
+  <div class="chapter-label">Chapitre 1</div>
+  <h1 class="chapter-title">Cadre Général du Projet</h1>
+
+  <h2 class="sec-title" id="c1-1">1.1 Contexte Général</h2>
+  <p>
+  Dans le cadre de notre cursus de formation en développement mobile, axé principalement sur la maîtrise du
+  framework <strong>Flutter</strong> de Google, il nous a été demandé de réaliser un projet applicatif complet,
+  depuis l'analyse des besoins jusqu'au déploiement, afin de démontrer notre capacité à concevoir et livrer une
+  solution logicielle fonctionnelle et soutenable techniquement.
+  </p>
+  <p>
+  Le thème retenu, le <strong>suivi nutritionnel</strong>, répond à une problématique concrète et universelle :
+  la difficulté pour un individu de connaître précisément la composition nutritionnelle de son alimentation
+  quotidienne, et donc d'ajuster ses habitudes alimentaires en fonction de ses objectifs personnels (perte de
+  poids, prise de masse musculaire, maintien d'un poids stable, gestion d'une pathologie alimentaire). Ce thème
+  présente l'avantage de mobiliser un grand nombre de compétences techniques transversales : gestion d'état,
+  persistance de données, authentification, traitement de dates et de notifications programmées,
+  internationalisation, visualisation de données, et conception d'algorithmes métier (calcul de besoins
+  caloriques, scoring nutritionnel).
+  </p>
+  <p>
+  Le projet a été mené en autonomie, avec un accompagnement régulier de l'encadreur pédagogique, sur une période
+  s'étalant sur plusieurs semaines, incluant des itérations de correction et d'amélioration continue suite aux
+  retours utilisateurs simulés et à l'auto-évaluation du fonctionnement réel de l'application.
+  </p>
+
+  <h2 class="sec-title" id="c1-2">1.2 Présentation du Problème</h2>
+  <p>
+  Le constat de départ ayant motivé ce projet peut se résumer ainsi : <strong>la majorité des individus n'ont
+  qu'une connaissance approximative, voire erronée, de la composition nutritionnelle réelle de leur
+  alimentation</strong>. Ce manque de visibilité a plusieurs origines :
+  </p>
+  <ul>
+    <li>L'absence d'habitude de calcul ou d'estimation des calories et macronutriments consommés au quotidien ;</li>
+    <li>La difficulté à évaluer la composition nutritionnelle des plats traditionnels et locaux (peu ou pas
+    référencés dans les bases de données nutritionnelles internationales) ;</li>
+    <li>Le manque d'outils numériques accessibles, gratuits, et adaptés aux réalités alimentaires locales
+    (Afrique Centrale) ;</li>
+    <li>La difficulté à maintenir une discipline de suivi sur la durée, en l'absence de rappels ou
+    d'accompagnement automatisé ;</li>
+    <li>L'absence de retour immédiat sur les conséquences sanitaires potentielles d'une alimentation
+    déséquilibrée.</li>
+  </ul>
+  <p>
+  Cette absence de suivi nutritionnel structuré contribue, à l'échelle individuelle, à l'apparition ou à
+  l'aggravation de déséquilibres alimentaires pouvant déboucher, à terme, sur des pathologies telles que le
+  surpoids, l'obésité, le diabète de type 2 ou les maladies cardiovasculaires — un enjeu de santé publique de
+  plus en plus prégnant dans les contextes urbains africains où les habitudes alimentaires se transforment
+  rapidement sous l'effet de l'urbanisation et de l'évolution des modes de vie.
+  </p>
+
+  <h2 class="sec-title" id="c1-3">1.3 Problématique</h2>
+  <p>
+  De ce constat découle la problématique centrale de notre projet, que nous pouvons formuler comme suit :
+  </p>
+  <div class="box box-info">
+    <strong>Question principale</strong>
+    Comment concevoir et développer une application mobile capable d'aider un utilisateur à suivre, comprendre
+    et améliorer son comportement alimentaire au quotidien, de manière personnalisée, accessible et adaptée à
+    son contexte alimentaire local, tout en l'alertant de façon fiable en cas de déséquilibre nutritionnel ?
+  </div>
+  <p>Cette problématique générale se décline en plusieurs sous-questions opérationnelles ayant guidé les choix de conception :</p>
+  <ul>
+    <li>Comment déterminer de façon fiable et individualisée le besoin calorique et nutritionnel d'un
+    utilisateur à partir de ses données biométriques ?</li>
+    <li>Comment permettre l'enregistrement rapide et intuitif des repas, y compris à partir d'aliments locaux
+    peu documentés dans les bases internationales ?</li>
+    <li>Comment détecter automatiquement un déséquilibre nutritionnel sans générer de fausses alertes
+    (notamment lorsque la journée de saisie est incomplète) ?</li>
+    <li>Comment maintenir l'engagement de l'utilisateur sur la durée via un système de rappels qui informe sans
+    être intrusif ?</li>
+    <li>Comment garantir l'accessibilité de l'application à un public multilingue, dans un contexte
+    international et multiculturel ?</li>
+  </ul>
+
+  <h2 class="sec-title" id="c1-4">1.4 Objectifs du Projet</h2>
+
+  <h3 class="sub-title">1.4.1 Objectif Général</h3>
+  <p>
+  L'objectif général du projet est de <strong>concevoir, développer et valider une application mobile complète
+  de suivi nutritionnel</strong>, dénommée NutriTrack, exploitant le framework Flutter pour le développement
+  multiplateforme (Android, Windows) et la plateforme Firebase pour la gestion des données et de
+  l'authentification, dans le respect des bonnes pratiques de génie logiciel.
+  </p>
+
+  <h3 class="sub-title">1.4.2 Objectifs Spécifiques</h3>
+  <ol>
+    <li>Mettre en place un système d'authentification sécurisé et multi-modal (email/mot de passe, Google,
+    téléphone) ;</li>
+    <li>Concevoir un module de calcul personnalisé du besoin énergétique journalier basé sur des formules
+    scientifiquement reconnues (Mifflin-St Jeor) ;</li>
+    <li>Développer un module d'enregistrement de repas permettant la recherche et la sélection d'aliments, avec
+    calcul automatique des valeurs nutritionnelles ;</li>
+    <li>Implémenter un tableau de bord affichant en temps réel l'état nutritionnel journalier de l'utilisateur ;</li>
+    <li>Développer un module d'analyse des risques sanitaires capable de détecter les déséquilibres alimentaires
+    significatifs, avec des garde-fous évitant les fausses alertes ;</li>
+    <li>Concevoir un système de génération de plans alimentaires personnalisés adaptés à l'objectif de
+    l'utilisateur (perte de poids, prise de masse, maintien) ;</li>
+    <li>Mettre en place un système de notifications intelligentes et programmées accompagnant l'utilisateur à
+    chaque créneau de repas ;</li>
+    <li>Rendre l'application accessible en huit langues afin de répondre à une audience internationale ;</li>
+    <li>Fournir des outils de visualisation (graphiques, historique) permettant à l'utilisateur de suivre son
+    évolution sur le moyen terme.</li>
+  </ol>
+
+  <h2 class="sec-title" id="c1-5">1.5 Méthodologie de Travail</h2>
+  <p>
+  La réalisation du projet a suivi une démarche <strong>itérative et incrémentale</strong>, inspirée des
+  principes agiles, plus adaptée à un développement individuel évolutif qu'un cycle en cascade strict. Chaque
+  fonctionnalité a été développée, testée manuellement, puis affinée sur la base de constats d'usage réels
+  (par exemple, la détection d'une incohérence entre les recommandations alimentaires et l'analyse des risques
+  sanitaires a donné lieu à une itération corrective dédiée).
+  </p>
+  <p>Les grandes étapes méthodologiques suivies sont les suivantes :</p>
+  <ol>
+    <li><strong>Analyse</strong> — étude du cahier des charges initial, analyse des besoins, étude de l'existant ;</li>
+    <li><strong>Conception</strong> — choix technologiques, modélisation des données, architecture logicielle ;</li>
+    <li><strong>Implémentation</strong> — développement progressif des modules, du socle (authentification,
+    navigation) vers les fonctionnalités avancées (notifications, analyse de risques) ;</li>
+    <li><strong>Test et correction</strong> — vérification manuelle de chaque fonctionnalité, analyse statique du
+    code (<code>flutter analyze</code>), corrections itératives ;</li>
+    <li><strong>Documentation</strong> — rédaction du présent rapport en parallèle de la finalisation du
+    projet.</li>
+  </ol>
+
+  <h2 class="sec-title" id="c1-6">1.6 Planning Prévisionnel</h2>
+  <p class="fig-caption"><span class="fig-num">Figure 1.1</span> — Diagramme de Gantt prévisionnel du projet (durée totale : 10 semaines)</p>
+  <table>
+    <tr><th>Phase</th><th>Semaine(s)</th><th>Livrables</th></tr>
+    <tr><td>Analyse des besoins &amp; étude de l'existant</td><td>S1 – S2</td><td>Cahier des charges, spécification fonctionnelle</td></tr>
+    <tr><td>Conception architecturale &amp; modélisation</td><td>S2 – S3</td><td>Schéma BD, diagrammes UML, maquettes</td></tr>
+    <tr><td>Mise en place du socle technique</td><td>S3 – S4</td><td>Auth, navigation, thème, i18n</td></tr>
+    <tr><td>Développement du module Repas &amp; Dashboard</td><td>S4 – S6</td><td>AddMeal, Dashboard, MealSummary</td></tr>
+    <tr><td>Développement Journal &amp; Plan alimentaire</td><td>S6 – S7</td><td>Journal, MealPlanService</td></tr>
+    <tr><td>Notifications &amp; analyse des risques</td><td>S7 – S8</td><td>NotificationService, HealthRiskService</td></tr>
+    <tr><td>Corrections, tests, optimisation</td><td>S9</td><td>Corrections de bugs, cohérence fonctionnelle</td></tr>
+    <tr><td>Rédaction du rapport &amp; préparation de la soutenance</td><td>S10</td><td>Rapport final, support de présentation</td></tr>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════ CHAPITRE 2 -->
+<section id="ch2" class="break">
+  <div class="chapter-label">Chapitre 2</div>
+  <h1 class="chapter-title">Étude de l'Existant et Spécification des Besoins</h1>
+
+  <h2 class="sec-title" id="c2-1">2.1 Étude des Solutions Existantes</h2>
+  <p>
+  Avant d'entamer la conception de NutriTrack, une étude des applications de suivi nutritionnel existantes sur
+  le marché a été menée afin d'identifier les fonctionnalités standards du domaine, ainsi que les limites
+  pouvant constituer des opportunités de différenciation. Quatre applications de référence ont été analysées :
+  </p>
+
+  <h3 class="sub-title">2.1.1 MyFitnessPal</h3>
+  <p>
+  Application leader du marché, MyFitnessPal propose une base de données alimentaire considérable (plusieurs
+  millions d'aliments), un scanner de code-barres, ainsi qu'une intégration avec des objets connectés
+  (montres, balances). Cependant, l'essentiel des fonctionnalités avancées (rapports détaillés, objectifs
+  personnalisés en macronutriments) est réservé à un abonnement payant (MyFitnessPal Premium), et la base
+  alimentaire reste largement centrée sur les produits occidentaux et industriels.
+  </p>
+
+  <h3 class="sub-title">2.1.2 Yazio</h3>
+  <p>
+  Yazio propose une expérience utilisateur soignée et des plans nutritionnels structurés. Elle souffre
+  toutefois des mêmes limites que MyFitnessPal concernant la représentativité des aliments locaux africains, et
+  la majorité des fonctionnalités de génération de plan alimentaire sont également payantes.
+  </p>
+
+  <h3 class="sub-title">2.1.3 Cronometer</h3>
+  <p>
+  Orientée vers un public plus exigeant en matière de précision nutritionnelle (micronutriments, vitamines),
+  Cronometer dispose d'une interface moins accessible pour un public non-initié et ne propose pas de
+  fonctionnalités de génération automatique de plan alimentaire personnalisé.
+  </p>
+
+  <h3 class="sub-title">2.1.4 Lifesum</h3>
+  <p>
+  Lifesum mise sur la gamification et le coaching nutritionnel. Comme les solutions précédentes, elle reste
+  payante pour la majorité de ses fonctionnalités avancées et ne propose aucune adaptation aux habitudes
+  alimentaires d'Afrique Centrale.
+  </p>
+
+  <p class="fig-caption"><span class="fig-num">Tableau 2.1</span> — Comparatif fonctionnel des solutions existantes</p>
+  <table>
+    <tr><th>Critère</th><th>MyFitnessPal</th><th>Yazio</th><th>Cronometer</th><th>Lifesum</th><th>NutriTrack</th></tr>
+    <tr><td>Gratuité complète</td><td><span class="pill-red pill">Non</span></td><td><span class="pill-red pill">Non</span></td><td><span class="pill-orange pill">Partielle</span></td><td><span class="pill-red pill">Non</span></td><td><span class="pill pill">Oui</span></td></tr>
+    <tr><td>Aliments locaux Afrique Centrale</td><td><span class="pill-red pill">Non</span></td><td><span class="pill-red pill">Non</span></td><td><span class="pill-red pill">Non</span></td><td><span class="pill-red pill">Non</span></td><td><span class="pill pill">Oui</span></td></tr>
+    <tr><td>Plan alimentaire personnalisé inclus</td><td><span class="pill-red pill">Payant</span></td><td><span class="pill-red pill">Payant</span></td><td><span class="pill-red pill">Non</span></td><td><span class="pill-red pill">Payant</span></td><td><span class="pill pill">Oui (gratuit)</span></td></tr>
+    <tr><td>Détection de risques sanitaires</td><td><span class="pill-red pill">Non</span></td><td><span class="pill-red pill">Non</span></td><td><span class="pill-red pill">Non</span></td><td><span class="pill-orange pill">Limitée</span></td><td><span class="pill pill">Oui</span></td></tr>
+    <tr><td>Notifications de rappel par repas</td><td><span class="pill-orange pill">Basique</span></td><td><span class="pill-orange pill">Basique</span></td><td><span class="pill-red pill">Non</span></td><td><span class="pill-orange pill">Basique</span></td><td><span class="pill pill">Cycle intelligent</span></td></tr>
+    <tr><td>Nombre de langues</td><td>~20</td><td>~15</td><td>~5</td><td>~10</td><td>8</td></tr>
+    <tr><td>Multiplateforme (mobile + desktop)</td><td><span class="pill-orange pill">Mobile only</span></td><td><span class="pill-orange pill">Mobile only</span></td><td><span class="pill-orange pill">Mobile only</span></td><td><span class="pill-orange pill">Mobile only</span></td><td><span class="pill pill">Android + Windows</span></td></tr>
+  </table>
+
+  <h2 class="sec-title" id="c2-2">2.2 Critique de l'Existant</h2>
+  <p>De l'étude précédente se dégagent quatre limites structurelles majeures, communes à l'ensemble des solutions du marché analysées :</p>
+  <ol>
+    <li><strong>Modèle économique payant</strong> — les fonctionnalités les plus utiles (plans personnalisés,
+    rapports détaillés) sont systématiquement verrouillées derrière un abonnement, freinant l'adoption par un
+    public à pouvoir d'achat limité ;</li>
+    <li><strong>Absence de représentativité alimentaire locale</strong> — aucune des solutions étudiées ne
+    référence de façon satisfaisante les aliments traditionnels d'Afrique Centrale (ndolé, njama-njama, okok,
+    fufu, plantain, igname...), rendant le suivi nutritionnel imprécis voire impossible pour ce public ;</li>
+    <li><strong>Absence de détection active de risques sanitaires</strong> — les applications se limitent à
+    afficher des chiffres bruts (calories, macros) sans interpréter ces données pour alerter activement
+    l'utilisateur sur des risques de santé identifiables ;</li>
+    <li><strong>Notifications peu intelligentes</strong> — les rappels proposés sont génériques (heure fixe,
+    sans lien avec le comportement réel de l'utilisateur) et ne s'adaptent pas dynamiquement à
+    l'enregistrement effectif des repas.</li>
+  </ol>
+
+  <h2 class="sec-title" id="c2-3">2.3 Solution Proposée</h2>
+  <p>
+  NutriTrack se positionne comme une réponse directe à ces quatre limites. L'application propose
+  <strong>l'intégralité de ses fonctionnalités gratuitement</strong>, intègre une <strong>base de données
+  d'aliments incluant des produits locaux d'Afrique Centrale</strong>, embarque un <strong>moteur d'analyse des
+  risques sanitaires</strong> capable de croiser les apports caloriques et macronutritionnels avec des seuils
+  médicalement documentés, et propose un <strong>cycle de notifications intelligent</strong> qui s'adapte au
+  comportement réel de l'utilisateur (annulation et reprogrammation automatique des rappels dès qu'un repas est
+  enregistré).
+  </p>
+  <p>
+  Par ailleurs, NutriTrack a été conçue pour être accessible en <strong>huit langues</strong> (français,
+  anglais, espagnol, allemand, chinois, arabe, italien, portugais), avec support de l'écriture droite-à-gauche
+  pour l'arabe, afin de répondre à un public international diversifié, conformément aux exigences
+  d'accessibilité linguistique modernes.
+  </p>
+
+  <h2 class="sec-title" id="c2-4">2.4 Identification des Acteurs</h2>
+  <p class="fig-caption"><span class="fig-num">Tableau 2.2</span> — Acteurs du système et leurs interactions</p>
+  <table>
+    <tr><th>Acteur</th><th>Description</th><th>Interactions principales</th></tr>
+    <tr><td><strong>Utilisateur (principal)</strong></td><td>Personne souhaitant suivre son alimentation</td><td>S'inscrit, se connecte, configure son profil, enregistre ses repas, consulte son journal et son plan, gère ses notifications</td></tr>
+    <tr><td><strong>Système d'authentification (Firebase Auth)</strong></td><td>Acteur secondaire technique</td><td>Valide les identifiants, gère les sessions</td></tr>
+    <tr><td><strong>Base de données (Cloud Firestore)</strong></td><td>Acteur secondaire technique</td><td>Persiste et restitue les données utilisateur, repas, aliments</td></tr>
+    <tr><td><strong>Système de notifications (OS Android/Windows)</strong></td><td>Acteur secondaire technique</td><td>Déclenche les notifications programmées localement</td></tr>
+  </table>
+
+  <h2 class="sec-title" id="c2-5">2.5 Spécification des Besoins Fonctionnels</h2>
+  <p class="fig-caption"><span class="fig-num">Tableau 2.3</span> — Besoins fonctionnels classés par module</p>
+
+  <h3 class="sub-title">2.5.1 Module Authentification &amp; Profil</h3>
+  <table>
+    <tr><th>Réf.</th><th>Besoin fonctionnel</th></tr>
+    <tr><td>BF-01</td><td>L'utilisateur doit pouvoir créer un compte via email/mot de passe, Google, ou numéro de téléphone (OTP)</td></tr>
+    <tr><td>BF-02</td><td>L'utilisateur doit pouvoir se connecter et se déconnecter de son compte</td></tr>
+    <tr><td>BF-03</td><td>L'utilisateur doit renseigner ses données biométriques (âge, sexe, poids, taille, niveau d'activité, objectif)</td></tr>
+    <tr><td>BF-04</td><td>Le système doit calculer automatiquement le besoin calorique et les cibles de macronutriments</td></tr>
+    <tr><td>BF-05</td><td>L'utilisateur doit pouvoir modifier ses informations de profil à tout moment</td></tr>
+  </table>
+
+  <h3 class="sub-title">2.5.2 Module Repas</h3>
+  <table>
+    <tr><th>Réf.</th><th>Besoin fonctionnel</th></tr>
+    <tr><td>BF-06</td><td>Le système doit proposer automatiquement le créneau repas pertinent selon l'heure courante</td></tr>
+    <tr><td>BF-07</td><td>L'utilisateur doit pouvoir rechercher un aliment et l'ajouter à son repas avec une quantité en grammes</td></tr>
+    <tr><td>BF-08</td><td>Le système doit calculer automatiquement les calories et macronutriments du repas</td></tr>
+    <tr><td>BF-09</td><td>Le système doit attribuer un score de santé au repas (équilibré / à surveiller / déséquilibré)</td></tr>
+    <tr><td>BF-10</td><td>L'utilisateur doit pouvoir supprimer un repas déjà enregistré, après confirmation</td></tr>
+  </table>
+
+  <h3 class="sub-title">2.5.3 Module Dashboard &amp; Journal</h3>
+  <table>
+    <tr><th>Réf.</th><th>Besoin fonctionnel</th></tr>
+    <tr><td>BF-11</td><td>Le système doit afficher en temps réel le bilan nutritionnel de la journée en cours</td></tr>
+    <tr><td>BF-12</td><td>L'utilisateur doit pouvoir consulter l'historique de ses 7 et 30 derniers jours sous forme de graphiques</td></tr>
+    <tr><td>BF-13</td><td>Le système doit calculer des statistiques d'adhérence à l'objectif sur la période sélectionnée</td></tr>
+  </table>
+
+  <h3 class="sub-title">2.5.4 Module Plan Alimentaire &amp; Notifications</h3>
+  <table>
+    <tr><th>Réf.</th><th>Besoin fonctionnel</th></tr>
+    <tr><td>BF-14</td><td>Le système doit générer un plan alimentaire journalier personnalisé selon l'objectif de l'utilisateur</td></tr>
+    <tr><td>BF-15</td><td>L'utilisateur doit pouvoir activer/désactiver les notifications de rappel de repas</td></tr>
+    <tr><td>BF-16</td><td>Le système doit envoyer un rappel 30 minutes avant chaque créneau repas, puis à l'heure du repas</td></tr>
+    <tr><td>BF-17</td><td>Le système doit envoyer des check-ins répétés jusqu'à l'enregistrement effectif du repas</td></tr>
+    <tr><td>BF-18</td><td>Le système doit annuler et reprogrammer automatiquement les check-ins dès qu'un repas est enregistré</td></tr>
+    <tr><td>BF-19</td><td>Les notifications reçues doivent être consultables dans une boîte de réception in-app</td></tr>
+  </table>
+
+  <h3 class="sub-title">2.5.5 Module Analyse des Risques Sanitaires</h3>
+  <table>
+    <tr><th>Réf.</th><th>Besoin fonctionnel</th></tr>
+    <tr><td>BF-20</td><td>Le système doit analyser les apports journaliers et détecter les déséquilibres significatifs</td></tr>
+    <tr><td>BF-21</td><td>Le système ne doit pas générer de fausses alertes sur une journée de saisie incomplète</td></tr>
+    <tr><td>BF-22</td><td>Chaque risque détecté doit être accompagné d'une recommandation actionnable</td></tr>
+  </table>
+
+  <h3 class="sub-title">2.5.6 Module Internationalisation</h3>
+  <table>
+    <tr><th>Réf.</th><th>Besoin fonctionnel</th></tr>
+    <tr><td>BF-23</td><td>L'application doit être disponible en 8 langues (fr, en, es, de, zh, ar, it, pt)</td></tr>
+    <tr><td>BF-24</td><td>L'utilisateur doit choisir sa langue dès la première ouverture de l'application</td></tr>
+    <tr><td>BF-25</td><td>Le sens d'écriture droite-à-gauche doit être supporté pour l'arabe</td></tr>
+  </table>
+
+  <h2 class="sec-title" id="c2-6">2.6 Spécification des Besoins Non-Fonctionnels</h2>
+  <table>
+    <tr><th>Réf.</th><th>Besoin non-fonctionnel</th><th>Description</th></tr>
+    <tr><td>BNF-01</td><td>Performance</td><td>Le tableau de bord doit se mettre à jour en temps réel (&lt; 1s) après toute modification de données</td></tr>
+    <tr><td>BNF-02</td><td>Portabilité</td><td>L'application doit fonctionner sur Android et Windows à partir d'une base de code unique</td></tr>
+    <tr><td>BNF-03</td><td>Sécurité</td><td>Les mots de passe ne doivent jamais être stockés en clair ; l'accès aux données doit être restreint au propriétaire du compte</td></tr>
+    <tr><td>BNF-04</td><td>Utilisabilité</td><td>L'interface doit rester intuitive pour un utilisateur non technophile, avec un minimum de 3 clics pour toute action courante</td></tr>
+    <tr><td>BNF-05</td><td>Fiabilité</td><td>Toute opération critique (suppression, enregistrement) doit fournir un retour visuel de succès ou d'échec</td></tr>
+    <tr><td>BNF-06</td><td>Maintenabilité</td><td>Le code doit être structuré en couches (UI / État / Services / Données) pour faciliter l'évolution</td></tr>
+    <tr><td>BNF-07</td><td>Disponibilité des notifications</td><td>Les notifications programmées doivent persister même après fermeture complète de l'application</td></tr>
+  </table>
+
+  <h2 class="sec-title" id="c2-7">2.7 Diagramme de Cas d'Utilisation</h2>
+  <p class="fig-caption"><span class="fig-num">Figure 2.2</span> — Diagramme de cas d'utilisation général du système NutriTrack</p>
+  <div class="diagram" style="text-align:center;">
+    <div class="uc-actor"><div class="icon">🧑</div>Utilisateur</div>
+    <div style="display:inline-block; text-align:left; vertical-align:top; margin-left: 20px;">
+      <div class="uc-bubble">S'authentifier (email / Google / téléphone)</div><br>
+      <div class="uc-bubble">Configurer son profil nutritionnel</div><br>
+      <div class="uc-bubble">Enregistrer un repas</div><br>
+      <div class="uc-bubble">Supprimer un repas</div><br>
+      <div class="uc-bubble">Consulter le tableau de bord</div><br>
+      <div class="uc-bubble">Consulter le journal (7j / 30j)</div><br>
+      <div class="uc-bubble">Consulter / régénérer le plan alimentaire</div><br>
+      <div class="uc-bubble">Activer / désactiver les notifications</div><br>
+      <div class="uc-bubble">Consulter la boîte de réception</div><br>
+      <div class="uc-bubble">Changer la langue de l'application</div>
+    </div>
+  </div>
+  <p>
+  Chaque cas d'utilisation est rattaché à l'acteur principal <em>Utilisateur</em>. Les cas
+  <em>« Enregistrer un repas »</em> et <em>« Configurer son profil »</em> étendent implicitement le cas
+  <em>« Consulter le tableau de bord »</em>, puisqu'ils déclenchent un recalcul automatique du bilan
+  nutritionnel affiché. De même, le cas <em>« Enregistrer un repas »</em> inclut systématiquement le sous-cas
+  technique <em>« Annuler/reprogrammer les notifications du créneau »</em>.
+  </p>
+</section>
+
+<!-- ═══════════════════════════════════════════ CHAPITRE 3 -->
+<section id="ch3" class="break">
+  <div class="chapter-label">Chapitre 3</div>
+  <h1 class="chapter-title">Conception du Système</h1>
+
+  <h2 class="sec-title" id="c3-1">3.1 Choix Technologiques</h2>
+
+  <h3 class="sub-title">3.1.1 Flutter comme Framework Frontend</h3>
+  <p>
+  Le choix du framework <strong>Flutter</strong> (Google) s'est imposé pour plusieurs raisons techniques et
+  pédagogiques. Contrairement au développement natif séparé (Kotlin/Java pour Android, C#/XAML pour Windows),
+  Flutter permet de maintenir une <strong>base de code unique en Dart</strong> compilée nativement pour chaque
+  plateforme cible, réduisant ainsi drastiquement les efforts de développement et de maintenance. Comparé à
+  React Native, Flutter offre des performances supérieures grâce à son moteur de rendu propre (Skia/Impeller) qui
+  ne transite pas par un pont JavaScript, ainsi qu'un système de widgets riche permettant une personnalisation
+  fine de l'interface.
+  </p>
+
+  <h3 class="sub-title">3.1.2 Firebase comme Backend-as-a-Service</h3>
+  <p>
+  Plutôt que de développer un backend applicatif dédié (API REST avec serveur d'application et base de données
+  relationnelle), le choix s'est porté sur <strong>Firebase</strong>, plateforme de Backend-as-a-Service de
+  Google. Cette décision a été motivée par plusieurs facteurs :
+  </p>
+  <ul>
+    <li><strong>Authentification clé en main</strong> — Firebase Authentication gère nativement
+    l'authentification par email/mot de passe, Google Sign-In et vérification par SMS, avec une sécurité
+    éprouvée, sans nécessiter le développement d'une couche de gestion de mots de passe ou de jetons ;</li>
+    <li><strong>Synchronisation temps réel</strong> — Cloud Firestore propose un système d'écoute en temps réel
+    (<code>snapshots()</code>) qui élimine la nécessité d'implémenter du polling ou du WebSocket personnalisé
+    pour la mise à jour automatique du tableau de bord ;</li>
+    <li><strong>Réduction de la surface d'infrastructure</strong> — l'absence de serveur applicatif à héberger,
+    sécuriser et maintenir représente un gain de temps significatif dans le cadre d'un projet de formation à
+    échéance contrainte ;</li>
+    <li><strong>Scalabilité native</strong> — Firestore gère nativement la montée en charge sans configuration
+    supplémentaire.</li>
+  </ul>
+  <div class="box box-gray">
+    <strong>Remarque méthodologique</strong>
+    Une première itération du projet avait été initiée avec un backend Python/Flask et une base de données
+    SQLite (authentification par jetons JWT), conformément à une approche plus classique. Ce backend a
+    finalement été abandonné au profit de Firebase, jugé plus robuste et plus rapide à intégrer pour les
+    fonctionnalités temps réel et d'authentification multi-modale requises par le cahier des charges final.
+  </div>
+
+  <h3 class="sub-title">3.1.3 Provider pour la Gestion d'État</h3>
+  <p>
+  Parmi les solutions de gestion d'état disponibles dans l'écosystème Flutter (Provider, Riverpod, Bloc,
+  GetX), <strong>Provider</strong> a été retenu pour sa simplicité conceptuelle (basé sur le mécanisme natif
+  <code>InheritedWidget</code> de Flutter), sa courbe d'apprentissage réduite et son adéquation avec la taille
+  et la complexité du projet. Provider permet une séparation claire entre la couche présentation (widgets) et
+  la couche état (classes <code>ChangeNotifier</code>), sans la verbosité additionnelle qu'imposerait Bloc.
+  </p>
+
+  <h3 class="sub-title">3.1.4 GoRouter pour la Navigation</h3>
+  <p>
+  <strong>GoRouter</strong> a été choisi pour la gestion de la navigation, en remplacement du
+  <code>Navigator</code> impératif natif de Flutter, pour sa capacité à définir des routes déclaratives
+  nommées, à implémenter des gardes de navigation centralisés (<code>redirect</code>) et à structurer des zones
+  de navigation persistantes via le mécanisme de <code>ShellRoute</code>.
+  </p>
+
+  <p class="fig-caption"><span class="fig-num">Tableau 3.1</span> — Dépendances techniques principales du projet (extrait de <code>pubspec.yaml</code>)</p>
+  <table>
+    <tr><th>Package</th><th>Rôle</th></tr>
+    <tr><td><code>firebase_core</code></td><td>Initialisation du SDK Firebase</td></tr>
+    <tr><td><code>firebase_auth</code></td><td>Authentification (email, Google, téléphone)</td></tr>
+    <tr><td><code>cloud_firestore</code></td><td>Base de données NoSQL temps réel</td></tr>
+    <tr><td><code>google_sign_in</code></td><td>Connexion via compte Google</td></tr>
+    <tr><td><code>provider</code></td><td>Gestion d'état réactive</td></tr>
+    <tr><td><code>go_router</code></td><td>Navigation déclarative et guards</td></tr>
+    <tr><td><code>flutter_local_notifications</code></td><td>Notifications locales programmées</td></tr>
+    <tr><td><code>timezone</code></td><td>Gestion des fuseaux horaires pour les notifications</td></tr>
+    <tr><td><code>shared_preferences</code></td><td>Persistance locale légère (langue, préférences)</td></tr>
+    <tr><td><code>fl_chart</code></td><td>Graphiques (barres, camembert)</td></tr>
+    <tr><td><code>flutter_animate</code></td><td>Animations déclaratives d'interface</td></tr>
+    <tr><td><code>intl</code></td><td>Formatage des dates et nombres</td></tr>
+    <tr><td><code>equatable</code></td><td>Comparaison de valeur pour les objets immuables</td></tr>
+  </table>
+
+  <h2 class="sec-title" id="c3-2">3.2 Architecture Générale</h2>
+  <p class="fig-caption"><span class="fig-num">Figure 3.1</span> — Architecture en couches de l'application</p>
+  <div class="diagram">
+    <div class="class-box" style="display:block; width:100%; margin: 6px 0;">
+      <div class="ch">Couche Présentation (Features / UI)</div>
+      <div class="cb"><div>Pages Flutter (StatefulWidget / StatelessWidget)</div><div>Consomme les Providers via context.watch / context.read</div></div>
+    </div>
+    <div style="text-align:center; color:#3fd9a0; font-weight:700;">▼</div>
+    <div class="class-box" style="display:block; width:100%; margin: 6px 0;">
+      <div class="ch">Couche État (Providers — ChangeNotifier)</div>
+      <div class="cb"><div>AuthProvider · NutritionProvider · JournalProvider · LanguageProvider · InboxProvider</div></div>
+    </div>
+    <div style="text-align:center; color:#3fd9a0; font-weight:700;">▼</div>
+    <div class="class-box" style="display:block; width:100%; margin: 6px 0;">
+      <div class="ch">Couche Services (logique métier pure)</div>
+      <div class="cb"><div>NotificationService · MealPlanService · HealthRiskService · NutritionService · SeedService</div></div>
+    </div>
+    <div style="text-align:center; color:#3fd9a0; font-weight:700;">▼</div>
+    <div class="class-box" style="display:block; width:100%; margin: 6px 0;">
+      <div class="ch">Couche Données (Firebase)</div>
+      <div class="cb"><div>Firebase Authentication · Cloud Firestore · SharedPreferences (local)</div></div>
+    </div>
+  </div>
+
+  <h2 class="sec-title" id="c3-3">3.3 Architecture Logicielle Détaillée</h2>
+  <p>Le code source est organisé selon une approche <em>Feature-First</em>, où chaque fonctionnalité possède son propre dossier autonome :</p>
+  <pre><code>lib/
+├── main.dart
+├── firebase_options.dart
+└── src/
+    ├── core/
+    │   ├── application.dart / application_view.dart
+    │   ├── constants.dart          (routes nommées)
+    │   ├── theme.dart               (design system)
+    │   ├── l10n/tr.dart             (traductions, 8 langues)
+    │   ├── models/                  (UserModel, MealModel, FoodModel, InAppNotif)
+    │   ├── providers/                (5 ChangeNotifier)
+    │   ├── services/                 (5 services métier statiques)
+    │   └── routing/app_router.dart  (GoRouter + guards)
+    └── features/
+        ├── splash/ · language/ · auth/ · profile/
+        ├── dashboard/ · meals/ · journal/ · plan/
+        ├── notifications/ · main_scaffold.dart</code></pre>
+
+  <h2 class="sec-title" id="c3-4">3.4 Diagramme de Classes</h2>
+  <p class="fig-caption"><span class="fig-num">Figure 3.2</span> — Diagramme de classes simplifié des modèles de données</p>
+  <div class="diagram" style="text-align:center;">
+    <div class="class-box">
+      <div class="ch">UserModel</div>
+      <div class="cb">
+        <div>+ id, email, name : String</div>
+        <div>+ age : int?</div>
+        <div>+ sex, goal, activityLevel : String?</div>
+        <div>+ weight, height : double?</div>
+        <div>+ dailyCalories, proteinTarget,<br>&nbsp;&nbsp;carbsTarget, fatTarget : double?</div>
+        <div>+ profileComplete : bool</div>
+        <div>+ fromFirestore() / toFirestore()</div>
+      </div>
+    </div>
+    <div class="class-box">
+      <div class="ch">MealModel</div>
+      <div class="cb">
+        <div>+ id, date, mealType, notes : String</div>
+        <div>+ totalCalories, totalProteins,<br>&nbsp;&nbsp;totalCarbs, totalFats : double</div>
+        <div>+ healthScore : String</div>
+        <div>+ items : List&lt;MealItemModel&gt;</div>
+        <div>+ fromFirestore()</div>
+      </div>
+    </div>
+    <div class="class-box">
+      <div class="ch">MealItemModel</div>
+      <div class="cb">
+        <div>+ foodId, foodName : String</div>
+        <div>+ quantityG, calories,<br>&nbsp;&nbsp;proteins, carbs, fats : double</div>
+        <div>+ fromMap()</div>
+      </div>
+    </div><br>
+    <div class="class-box">
+      <div class="ch">DaySummary</div>
+      <div class="cb">
+        <div>+ date : String</div>
+        <div>+ totalCalories/Proteins/Carbs/Fats : double</div>
+        <div>+ targetCalories, progressPct : double</div>
+        <div>+ mealCount : int</div>
+        <div>+ meals : List&lt;MealModel&gt;</div>
+        <div>+ fromMeals()</div>
+      </div>
+    </div>
+    <div class="class-box">
+      <div class="ch">InAppNotif</div>
+      <div class="cb">
+        <div>+ id, title, body, route : String</div>
+        <div>+ createdAt : DateTime</div>
+        <div>+ type : NotifType</div>
+        <div>+ isRead : bool</div>
+      </div>
+    </div>
+    <div class="class-box">
+      <div class="ch">MealSlot / MealOption / DayPlan</div>
+      <div class="cb">
+        <div>+ id, name, emoji : String</div>
+        <div>+ defaultTime : TimeOfDay</div>
+        <div>+ calorieTarget : int</div>
+        <div>+ options : List&lt;MealOption&gt;</div>
+        <div>+ slots : List&lt;MealSlot&gt; (DayPlan)</div>
+      </div>
+    </div>
+  </div>
+  <p>
+  Le modèle <code>MealModel</code> possède une relation de composition <em>« 1 à N »</em> avec
+  <code>MealItemModel</code> (un repas contient plusieurs aliments), tandis que <code>DaySummary</code>
+  agrège l'ensemble des <code>MealModel</code> d'une journée donnée. <code>UserModel</code> est référencé
+  par identifiant (UID Firebase) depuis les autres entités sans relation directe en mémoire, conformément
+  au modèle dénormalisé propre aux bases NoSQL.
+  </p>
+
+  <h2 class="sec-title" id="c3-5">3.5 Diagrammes de Séquence</h2>
+
+  <h3 class="sub-title">3.5.1 Séquence — Authentification</h3>
+  <p class="fig-caption"><span class="fig-num">Figure 3.3</span> — Diagramme de séquence du processus de connexion</p>
+  <div class="diagram">
+    <div class="seq-row"><span class="seq-actor">Utilisateur</span><div class="seq-arrow"><span class="lbl">saisit email + mot de passe</span></div><span class="seq-actor">LoginPage</span></div>
+    <div class="seq-row"><span class="seq-actor">LoginPage</span><div class="seq-arrow"><span class="lbl">login(email, password)</span></div><span class="seq-actor">AuthProvider</span></div>
+    <div class="seq-row"><span class="seq-actor">AuthProvider</span><div class="seq-arrow"><span class="lbl">signInWithEmailAndPassword()</span></div><span class="seq-actor">Firebase Auth</span></div>
+    <div class="seq-row"><span class="seq-actor">Firebase Auth</span><div class="seq-arrow"><span class="lbl">authStateChanges() émet l'utilisateur</span></div><span class="seq-actor">AuthProvider</span></div>
+    <div class="seq-row"><span class="seq-actor">AuthProvider</span><div class="seq-arrow"><span class="lbl">get('users/{uid}')</span></div><span class="seq-actor">Firestore</span></div>
+    <div class="seq-row"><span class="seq-actor">AuthProvider</span><div class="seq-arrow"><span class="lbl">notifyListeners()</span></div><span class="seq-actor">GoRouter</span></div>
+    <div class="seq-row"><span class="seq-actor">GoRouter</span><div class="seq-arrow"><span class="lbl">redirect() → Dashboard</span></div><span class="seq-actor">DashboardPage</span></div>
+  </div>
+
+  <h3 class="sub-title">3.5.2 Séquence — Enregistrement d'un Repas</h3>
+  <p class="fig-caption"><span class="fig-num">Figure 3.4</span> — Diagramme de séquence de l'enregistrement d'un repas</p>
+  <div class="diagram">
+    <div class="seq-row"><span class="seq-actor">Utilisateur</span><div class="seq-arrow"><span class="lbl">ajoute des aliments + valide</span></div><span class="seq-actor">AddMealPage</span></div>
+    <div class="seq-row"><span class="seq-actor">AddMealPage</span><div class="seq-arrow"><span class="lbl">saveMeal(mealType, items)</span></div><span class="seq-actor">NutritionProvider</span></div>
+    <div class="seq-row"><span class="seq-actor">NutritionProvider</span><div class="seq-arrow"><span class="lbl">calculateMealTotals() + computeHealthScore()</span></div><span class="seq-actor">NutritionService</span></div>
+    <div class="seq-row"><span class="seq-actor">NutritionProvider</span><div class="seq-arrow"><span class="lbl">add(mealData)</span></div><span class="seq-actor">Firestore</span></div>
+    <div class="seq-row"><span class="seq-actor">Firestore</span><div class="seq-arrow"><span class="lbl">snapshots() émet le nouveau document</span></div><span class="seq-actor">NutritionProvider</span></div>
+    <div class="seq-row"><span class="seq-actor">NutritionProvider</span><div class="seq-arrow"><span class="lbl">notifyListeners()</span></div><span class="seq-actor">DashboardPage</span></div>
+    <div class="seq-row"><span class="seq-actor">AddMealPage</span><div class="seq-arrow"><span class="lbl">cancelAndRescheduleMealCheckins()</span></div><span class="seq-actor">NotificationService</span></div>
+  </div>
+
+  <h3 class="sub-title">3.5.3 Séquence — Cycle de Notifications</h3>
+  <p class="fig-caption"><span class="fig-num">Figure 3.5</span> — Diagramme de séquence du cycle de notifications intelligent</p>
+  <div class="diagram">
+    <div class="seq-row"><span class="seq-actor">MealPlanPage</span><div class="seq-arrow"><span class="lbl">activation du toggle notifications</span></div><span class="seq-actor">NotificationService</span></div>
+    <div class="seq-row"><span class="seq-actor">NotificationService</span><div class="seq-arrow"><span class="lbl">zonedSchedule() × N créneaux</span></div><span class="seq-actor">OS (AlarmManager)</span></div>
+    <div class="seq-row"><span class="seq-actor">OS</span><div class="seq-arrow"><span class="lbl">déclenche à T-30, T+0, T+30...</span></div><span class="seq-actor">Tiroir de notifications</span></div>
+    <div class="seq-row"><span class="seq-actor">Utilisateur</span><div class="seq-arrow"><span class="lbl">tape sur la notification</span></div><span class="seq-actor">main.dart (onTap)</span></div>
+    <div class="seq-row"><span class="seq-actor">main.dart</span><div class="seq-arrow"><span class="lbl">décode JSON + add()</span></div><span class="seq-actor">InboxProvider</span></div>
+    <div class="seq-row"><span class="seq-actor">main.dart</span><div class="seq-arrow"><span class="lbl">ctx.push(route)</span></div><span class="seq-actor">AddMealPage / MealPlanPage</span></div>
+  </div>
+
+  <h2 class="sec-title" id="c3-6">3.6 Conception de la Base de Données</h2>
+  <p>
+  Le choix d'une base de données <strong>NoSQL orientée documents</strong> (Cloud Firestore) plutôt qu'une base
+  relationnelle classique a été motivé par la nature fortement hiérarchique des données du domaine (un
+  utilisateur possède une collection de repas, chaque repas possède une liste d'aliments) et par le besoin de
+  synchronisation temps réel native, difficile à obtenir avec une base relationnelle sans couche
+  supplémentaire (WebSocket, polling).
+  </p>
+
+  <p class="fig-caption"><span class="fig-num">Figure 3.6</span> — Schéma de la base de données Firestore</p>
+  <pre><code>firestore (NoSQL, orientée documents)
+│
+├── users  (collection racine)
+│   └── {uid}  (document)
+│       ├── name, email                : string
+│       ├── age                        : number
+│       ├── sex                        : "male" | "female"
+│       ├── weight, height             : number
+│       ├── activity_level             : string (enum)
+│       ├── goal                       : string (enum)
+│       ├── daily_calories             : number
+│       ├── protein_target             : number
+│       ├── carbs_target               : number
+│       ├── fat_target                 : number
+│       ├── profile_complete           : boolean
+│       ├── restrictions               : array&lt;string&gt;
+│       │
+│       └── meals  (sous-collection)
+│           └── {mealId}  (document)
+│               ├── date               : string ("AAAA-MM-JJ")
+│               ├── meal_type          : "breakfast"|"lunch"|"dinner"|"snack"
+│               ├── total_calories     : number
+│               ├── total_proteins     : number
+│               ├── total_carbs        : number
+│               ├── total_fats         : number
+│               ├── health_score       : "green"|"orange"|"red"
+│               ├── created_at         : timestamp (serveur)
+│               └── items              : array&lt;map&gt;
+│                   [{ food_id, food_name, quantity_g,
+│                      calories_per_100g, proteins_per_100g,
+│                      carbs_per_100g, fats_per_100g }]
+│
+└── foods  (collection racine, partagée entre tous les utilisateurs)
+    └── {foodId}  (document)
+        ├── name                       : string
+        ├── category                   : string
+        ├── calories_per_100g          : number
+        ├── proteins_per_100g          : number
+        ├── carbs_per_100g             : number
+        └── fats_per_100g              : number</code></pre>
+
+  <p class="fig-caption"><span class="fig-num">Tableau 3.2</span> — Structure détaillée de la collection <code>users</code></p>
+  <table>
+    <tr><th>Champ</th><th>Type</th><th>Obligatoire</th><th>Description</th></tr>
+    <tr><td>name, email</td><td>string</td><td>Oui</td><td>Identité de l'utilisateur</td></tr>
+    <tr><td>age, weight, height</td><td>number</td><td>Après setup</td><td>Données biométriques</td></tr>
+    <tr><td>activity_level</td><td>string (enum 5 valeurs)</td><td>Après setup</td><td>sedentary, light, moderate, active, very_active</td></tr>
+    <tr><td>goal</td><td>string (enum 3 valeurs)</td><td>Après setup</td><td>weight_loss, muscle_gain, maintenance</td></tr>
+    <tr><td>daily_calories</td><td>number</td><td>Calculé</td><td>TDEE ajusté selon l'objectif</td></tr>
+    <tr><td>profile_complete</td><td>boolean</td><td>Oui</td><td>Guard de navigation</td></tr>
+  </table>
+
+  <p class="fig-caption"><span class="fig-num">Tableau 3.3</span> — Structure détaillée de la sous-collection <code>meals</code></p>
+  <table>
+    <tr><th>Champ</th><th>Type</th><th>Description</th></tr>
+    <tr><td>date</td><td>string</td><td>Clé de filtrage pour les requêtes journal/dashboard</td></tr>
+    <tr><td>meal_type</td><td>string (enum)</td><td>Type de repas, 4 valeurs possibles</td></tr>
+    <tr><td>health_score</td><td>string (enum)</td><td>Calculé côté client lors de l'enregistrement</td></tr>
+    <tr><td>created_at</td><td>timestamp serveur</td><td>Utilisé pour le tri chronologique (<code>orderBy</code>)</td></tr>
+    <tr><td>items</td><td>array de maps</td><td>Dénormalisé : les valeurs nutritionnelles par 100g sont copiées au moment de l'ajout pour garantir la stabilité historique même si l'aliment de référence change</td></tr>
+  </table>
+
+  <div class="box box-info">
+    <strong>Choix de dénormalisation</strong>
+    Les valeurs nutritionnelles (<code>calories_per_100g</code>, etc.) sont dupliquées dans chaque
+    <code>item</code> du repas au moment de l'enregistrement plutôt que référencées dynamiquement depuis la
+    collection <code>foods</code>. Ce choix garantit que l'historique nutritionnel d'un utilisateur reste
+    stable même si la fiche d'un aliment est corrigée ultérieurement dans la base partagée — principe courant
+    de conception NoSQL privilégiant la disponibilité et l'intégrité historique à la normalisation stricte.
+  </div>
+
+  <h2 class="sec-title" id="c3-7">3.7 Maquettes des Interfaces</h2>
+  <p>
+  La conception visuelle de l'application repose sur un <strong>thème sombre exclusif</strong>
+  (<code>AppTheme.dark</code>), choix esthétique assumé visant à renforcer l'identité visuelle de l'application
+  et à réduire la consommation énergétique sur les écrans AMOLED. La palette de couleurs retenue s'articule
+  autour d'un vert émeraude (<code>#3FD9A0</code>) comme couleur d'accent principale, sur un fond bleu-nuit
+  profond (<code>#0F1923</code>).
+  </p>
+  <p>
+  Les maquettes basse-fidélité ont été conçues directement par itération dans le code Flutter (approche
+  <em>code-first</em>), en s'appuyant sur le système de <em>hot-reload</em> du framework permettant de visualiser
+  instantanément chaque ajustement visuel sans recompilation complète, ce qui a permis un cycle de conception
+  itératif rapide directement sur dispositif réel.
+  </p>
+</section>
+</div>
+
+</body>
+</html>

@@ -14,6 +14,7 @@ import '../../features/meals/meal_summary_page.dart';
 import '../../features/journal/journal_page.dart';
 import '../../features/profile/profile_page.dart';
 import '../../features/plan/meal_plan_page.dart';
+import '../../features/notifications/notifications_page.dart';
 import '../../features/main_scaffold.dart';
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -84,6 +85,10 @@ GoRouter buildRouter(
       GoRoute(
         path: kRouteAddMeal,
         builder: (_, state) => const AddMealPage(),
+      ),
+      GoRoute(
+        path: kRouteNotifications,
+        builder: (_, state) => const NotificationsPage(),
       ),
       ShellRoute(
         navigatorKey: shellNavigatorKey,

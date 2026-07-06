@@ -12,19 +12,24 @@ class LanguageProvider extends ChangeNotifier {
   LanguageStatus get status => _status;
   String get code => _code;
   bool get isSelected => _status == LanguageStatus.selected;
+  Locale get locale => Locale(_code);
 
   Future<void> initialize() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_key);
-    // Restore the previously chosen code (for locale), but always require
-    // the user to confirm via the language page on every cold start.
-    if (saved != null) _code = saved;
-    _status = LanguageStatus.notSelected;
+    if (saved != null) {
+      // Language was chosen before → go straight to the app, don't ask again
+      _code   = saved;
+      _status = LanguageStatus.selected;
+    } else {
+      // First launch → show language selection page
+      _status = LanguageStatus.notSelected;
+    }
     notifyListeners();
   }
 
   Future<void> setLanguage(String languageCode) async {
-    _code = languageCode;
+    _code   = languageCode;
     _status = LanguageStatus.selected;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key, languageCode);

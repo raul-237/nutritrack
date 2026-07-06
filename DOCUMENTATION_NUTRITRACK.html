@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Documentation Technique — NutriTrack</title>
+<style>
+  /* ── Reset & base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 14px; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #1a1a2e;
+    background: #f8f9fa;
+    line-height: 1.7;
+  }
+
+  /* ── Page layout ── */
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 48px;
+    background: #fff;
+  }
+
+  /* ── Cover ── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background: linear-gradient(135deg, #0d1b2a 0%, #1a3a4a 50%, #0d1b2a 100%);
+    color: #fff;
+    padding: 60px 40px;
+    page-break-after: always;
+  }
+  .cover-logo {
+    width: 90px; height: 90px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #1a7a5a, #3fd9a0);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; margin-bottom: 28px;
+    box-shadow: 0 12px 40px rgba(63,217,160,0.35);
+  }
+  .cover h1 {
+    font-size: 3rem; font-weight: 800; letter-spacing: -1px;
+    background: linear-gradient(90deg, #3fd9a0, #fff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .cover .subtitle {
+    font-size: 1.1rem; color: rgba(255,255,255,0.6);
+    letter-spacing: 3px; text-transform: uppercase; margin-bottom: 40px;
+  }
+  .cover-meta {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 24px 40px;
+    margin-top: 20px;
+    display: inline-block;
+  }
+  .cover-meta table { border-collapse: collapse; text-align: left; }
+  .cover-meta td { padding: 6px 20px 6px 0; color: rgba(255,255,255,0.8); font-size: 0.95rem; }
+  .cover-meta td:first-child { color: #3fd9a0; font-weight: 700; padding-right: 16px; }
+  .cover-badges { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+  .badge {
+    background: rgba(63,217,160,0.15);
+    border: 1px solid rgba(63,217,160,0.35);
+    color: #3fd9a0;
+    border-radius: 20px; padding: 4px 14px; font-size: 0.8rem; font-weight: 600;
+  }
+
+  /* ── TOC ── */
+  .toc-page { page-break-after: always; padding: 60px 48px; }
+  .toc-page h2 { font-size: 1.8rem; color: #1a3a4a; margin-bottom: 30px; border-bottom: 3px solid #3fd9a0; padding-bottom: 10px; }
+  .toc-list { list-style: none; }
+  .toc-list li { display: flex; align-items: baseline; margin-bottom: 8px; }
+  .toc-list li .toc-num { color: #3fd9a0; font-weight: 800; font-size: 1rem; min-width: 32px; }
+  .toc-list li a { color: #1a3a4a; text-decoration: none; font-size: 0.97rem; }
+  .toc-list li a:hover { color: #3fd9a0; }
+  .toc-list li .dots { flex: 1; border-bottom: 1px dotted #ccc; margin: 0 8px; position: relative; top: -3px; }
+  .toc-list li .page-num { color: #888; font-size: 0.9rem; }
+  .toc-sub { list-style: none; margin-left: 28px; margin-top: 4px; margin-bottom: 4px; }
+  .toc-sub li { font-size: 0.88rem; color: #555; margin-bottom: 3px; padding-left: 10px; border-left: 2px solid #e0e0e0; }
+
+  /* ── Sections ── */
+  section { margin-bottom: 48px; }
+  section.break { page-break-before: always; }
+
+  h1.sec-title {
+    font-size: 1.7rem; font-weight: 800; color: #1a3a4a;
+    border-left: 5px solid #3fd9a0; padding-left: 14px;
+    margin-bottom: 20px; margin-top: 40px;
+  }
+  h2.sub-title {
+    font-size: 1.15rem; font-weight: 700; color: #1a7a5a;
+    margin: 24px 0 10px; border-bottom: 1px solid #e8f5f0; padding-bottom: 6px;
+  }
+  h3.sub-sub { font-size: 1rem; font-weight: 700; color: #444; margin: 16px 0 6px; }
+
+  p { margin-bottom: 12px; font-size: 0.95rem; color: #2c2c3e; }
+  ul, ol { margin: 8px 0 12px 22px; }
+  li { margin-bottom: 5px; font-size: 0.93rem; color: #2c2c3e; }
+
+  /* ── Info / Warning / Tip boxes ── */
+  .box {
+    border-radius: 10px; padding: 14px 18px; margin: 16px 0;
+    font-size: 0.9rem; line-height: 1.6;
+  }
+  .box-info  { background: #e8f5ff; border-left: 4px solid #4a90d9; }
+  .box-green { background: #e8faf4; border-left: 4px solid #3fd9a0; }
+  .box-warn  { background: #fff7e6; border-left: 4px solid #f09058; }
+  .box-gray  { background: #f4f4f8; border-left: 4px solid #aaa; }
+  .box strong { display: block; margin-bottom: 4px; }
+
+  /* ── Code blocks ── */
+  pre {
+    background: #0d1b2a; color: #a8d8b9;
+    border-radius: 10px; padding: 16px 20px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 0.82rem; line-height: 1.6;
+    overflow-x: auto; margin: 14px 0;
+    border: 1px solid #1e3a4a;
+  }
+  code {
+    font-family: 'Consolas', 'Courier New', monospace;
+    background: #e8faf4; color: #1a7a5a;
+    padding: 2px 6px; border-radius: 4px; font-size: 0.85rem;
+  }
+  pre code { background: none; color: inherit; padding: 0; }
+
+  /* ── Tables ── */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.88rem; }
+  th { background: #1a3a4a; color: #fff; padding: 10px 14px; text-align: left; }
+  td { padding: 9px 14px; border-bottom: 1px solid #eee; }
+  tr:nth-child(even) td { background: #f8f9fa; }
+  tr:hover td { background: #e8faf4; }
+
+  /* ── Tags / Pills ── */
+  .pill {
+    display: inline-block;
+    background: #e8faf4; color: #1a7a5a; border: 1px solid #3fd9a0;
+    border-radius: 12px; padding: 2px 10px; font-size: 0.78rem; font-weight: 700;
+    margin: 2px;
+  }
+  .pill-blue  { background: #e8f0ff; color: #4a90d9; border-color: #4a90d9; }
+  .pill-orange{ background: #fff3e6; color: #f09058; border-color: #f09058; }
+  .pill-red   { background: #ffe6e6; color: #e05555; border-color: #e05555; }
+  .pill-gray  { background: #f0f0f0; color: #666; border-color: #ccc; }
+
+  /* ── Flow diagram ── */
+  .flow {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+    margin: 14px 0;
+  }
+  .flow-step {
+    background: #1a3a4a; color: #fff;
+    border-radius: 8px; padding: 7px 14px; font-size: 0.82rem; font-weight: 600;
+  }
+  .flow-arrow { color: #3fd9a0; font-size: 1.1rem; font-weight: 700; }
+
+  /* ── Architecture diagram ── */
+  .arch-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0;
+  }
+  .arch-card {
+    border: 1px solid #dde; border-radius: 10px; padding: 14px 16px;
+    background: #f8f9fa;
+  }
+  .arch-card h4 { color: #1a7a5a; font-size: 0.9rem; margin-bottom: 6px; }
+  .arch-card p { font-size: 0.82rem; color: #555; margin: 0; }
+
+  /* ── Notification ID table ── */
+  .notif-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 14px 0;
+  }
+  .notif-cell {
+    border: 1px solid #3fd9a0; border-radius: 8px; padding: 8px 10px;
+    text-align: center; font-size: 0.78rem;
+  }
+  .notif-cell .id { font-weight: 800; color: #1a7a5a; font-size: 1rem; }
+  .notif-cell .label { color: #555; margin-top: 2px; }
+
+  /* ── Print ── */
+  @media print {
+    body { background: #fff; }
+    .page { padding: 20px 30px; }
+    pre { font-size: 0.75rem; }
+    section.break { page-break-before: always; }
+    .cover { min-height: auto; padding: 40px; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ COVER -->
+<div class="cover">
+  <div class="cover-logo">🥗</div>
+  <h1>NutriTrack</h1>
+  <p class="subtitle">Documentation Technique Complète</p>
+
+  <div class="cover-meta">
+    <table>
+      <tr><td>Projet</td><td>NutriTrack — Application de suivi nutritionnel</td></tr>
+      <tr><td>Technologie</td><td>Flutter (Dart) + Firebase + Python/Flask (backend)</td></tr>
+      <tr><td>Plateformes</td><td>Android &amp; Windows</td></tr>
+      <tr><td>Auteur</td><td>Raoul</td></tr>
+      <tr><td>Date</td><td>Juin 2026</td></tr>
+      <tr><td>Version</td><td>1.0 — Release Candidate</td></tr>
+    </table>
+  </div>
+
+  <div class="cover-badges">
+    <span class="badge">Flutter 3.x</span>
+    <span class="badge">Firebase Auth</span>
+    <span class="badge">Cloud Firestore</span>
+    <span class="badge">Provider</span>
+    <span class="badge">GoRouter</span>
+    <span class="badge">8 Langues</span>
+    <span class="badge">Notifications Locales</span>
+    <span class="badge">Analyse Nutritionnelle</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ TOC -->
+<div class="page toc-page">
+  <h2>Table des Matières</h2>
+  <ul class="toc-list">
+    <li><span class="toc-num">1.</span><a href="#arch">Architecture Générale</a><span class="dots"></span><span class="page-num">3</span></li>
+    <li><span class="toc-num">2.</span><a href="#auth">Authentification &amp; Gestion des Utilisateurs</a><span class="dots"></span><span class="page-num">4</span></li>
+    <li><span class="toc-num">3.</span><a href="#nav">Navigation &amp; Routing</a><span class="dots"></span><span class="page-num">6</span></li>
+    <li><span class="toc-num">4.</span><a href="#i18n">Internationalisation — 8 Langues</a><span class="dots"></span><span class="page-num">7</span></li>
+    <li><span class="toc-num">5.</span><a href="#dashboard">Tableau de Bord (Dashboard)</a><span class="dots"></span><span class="page-num">9</span></li>
+    <li><span class="toc-num">6.</span><a href="#addmeal">Enregistrement de Repas (AddMeal)</a><span class="dots"></span><span class="page-num">11</span></li>
+    <li><span class="toc-num">7.</span><a href="#journal">Journal Alimentaire</a><span class="dots"></span><span class="page-num">13</span></li>
+    <li><span class="toc-num">8.</span><a href="#plan">Plan Alimentaire Personnalisé</a><span class="dots"></span><span class="page-num">15</span></li>
+    <li><span class="toc-num">9.</span><a href="#profile">Profil Utilisateur</a><span class="dots"></span><span class="page-num">18</span></li>
+    <li><span class="toc-num">10.</span><a href="#notif">Système de Notifications Intelligentes</a><span class="dots"></span><span class="page-num">19</span></li>
+    <li><span class="toc-num">11.</span><a href="#inbox">Boîte de Réception In-App</a><span class="dots"></span><span class="page-num">23</span></li>
+    <li><span class="toc-num">12.</span><a href="#risk">Analyse des Risques Sanitaires</a><span class="dots"></span><span class="page-num">25</span></li>
+    <li><span class="toc-num">13.</span><a href="#delete">Suppression de Repas</a><span class="dots"></span><span class="page-num">27</span></li>
+    <li><span class="toc-num">14.</span><a href="#scaffold">Navigation Principale &amp; Barre du Bas</a><span class="dots"></span><span class="page-num">28</span></li>
+    <li><span class="toc-num">15.</span><a href="#firebase">Intégration Firebase</a><span class="dots"></span><span class="page-num">29</span></li>
+    <li><span class="toc-num">16.</span><a href="#theme">Thème Visuel &amp; Design System</a><span class="dots"></span><span class="page-num">30</span></li>
+    <li><span class="toc-num">17.</span><a href="#summary">Bilan &amp; Métriques</a><span class="dots"></span><span class="page-num">31</span></li>
+  </ul>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ PAGE CONTENT -->
+<div class="page">
+
+<!-- ─────────────────────────────────────────────── 1. ARCHITECTURE -->
+<section id="arch" class="break">
+  <h1 class="sec-title">1. Architecture Générale</h1>
+
+  <p>NutriTrack est une application mobile développée avec <strong>Flutter</strong>, utilisant le framework <strong>Firebase</strong> comme backend cloud et <strong>Provider</strong> comme gestionnaire d'état. L'architecture suit le pattern <em>Feature-First</em> : chaque fonctionnalité possède son propre dossier, ses propres pages et ses propres composants.</p>
+
+  <h2 class="sub-title">Structure des Dossiers</h2>
+  <pre><code>lib/
+├── main.dart                    ← Point d'entrée, init Firebase + notifications
+├── firebase_options.dart        ← Config Firebase générée (FlutterFire CLI)
+└── src/
+    ├── core/
+    │   ├── application.dart     ← Widget racine, injection des Providers
+    │   ├── application_view.dart← Gestion Splash / Auth / Router
+    │   ├── constants.dart       ← Routes nommées (kRouteDashboard, etc.)
+    │   ├── theme.dart           ← Design System : couleurs, gradients, typo
+    │   ├── l10n/
+    │   │   └── tr.dart          ← Toutes les traductions (8 langues)
+    │   ├── models/
+    │   │   ├── user_model.dart
+    │   │   ├── meal_model.dart  ← MealModel, MealItemModel, DaySummary
+    │   │   ├── food_model.dart
+    │   │   └── inbox_notif.dart ← InAppNotif, NotifType
+    │   ├── providers/
+    │   │   ├── auth_provider.dart
+    │   │   ├── language_provider.dart
+    │   │   ├── nutrition_provider.dart
+    │   │   ├── journal_provider.dart
+    │   │   └── inbox_provider.dart
+    │   ├── services/
+    │   │   ├── notification_service.dart
+    │   │   ├── meal_plan_service.dart
+    │   │   ├── health_risk_service.dart
+    │   │   ├── nutrition_service.dart
+    │   │   └── seed_service.dart
+    │   ├── routing/
+    │   │   └── app_router.dart  ← GoRouter + guards de navigation
+    │   └── utils/
+    │       └── food_emoji.dart
+    └── features/
+        ├── splash/              ← Écran de démarrage animé
+        ├── language/            ← Sélection de la langue (1ère ouverture)
+        ├── auth/                ← Login + Inscription
+        ├── profile/             ← Setup initial + modification profil
+        ├── dashboard/           ← Accueil + MealCard + HealthRiskCard
+        ├── meals/               ← AddMeal + MealSummary
+        ├── journal/             ← Graphique 7 jours + Historique 30 jours
+        ├── plan/                ← Plan alimentaire + gestion notifications
+        ├── notifications/       ← Boîte de réception in-app
+        └── main_scaffold.dart   ← Barre du bas + FAB + cloche</code></pre>
+
+  <h2 class="sub-title">Couches Techniques</h2>
+  <div class="arch-grid">
+    <div class="arch-card">
+      <h4>🎨 Couche UI (Features)</h4>
+      <p>Pages Flutter (StatefulWidget / StatelessWidget). Consomme les Providers via <code>context.watch</code> et <code>context.read</code>. Aucune logique métier directe.</p>
+    </div>
+    <div class="arch-card">
+      <h4>🧠 Couche État (Providers)</h4>
+      <p>Classes <code>ChangeNotifier</code> injectées via <code>MultiProvider</code>. Contiennent l'état applicatif et orchestrent les appels aux services.</p>
+    </div>
+    <div class="arch-card">
+      <h4>⚙️ Couche Services</h4>
+      <p>Classes statiques (NotificationService, MealPlanService, HealthRiskService). Logique pure, sans UI. Accèdent à Firebase, SharedPreferences, flutter_local_notifications.</p>
+    </div>
+    <div class="arch-card">
+      <h4>☁️ Couche Données (Firebase)</h4>
+      <p>Cloud Firestore pour la persistance. Firebase Auth pour l'identité. Modèles de données convertis via <code>fromFirestore()</code>.</p>
+    </div>
+  </div>
+
+  <h2 class="sub-title">Dépendances Principales</h2>
+  <table>
+    <tr><th>Package</th><th>Rôle</th><th>Version</th></tr>
+    <tr><td><code>firebase_core</code></td><td>Initialisation Firebase</td><td>^3.x</td></tr>
+    <tr><td><code>firebase_auth</code></td><td>Authentification</td><td>^5.x</td></tr>
+    <tr><td><code>cloud_firestore</code></td><td>Base de données NoSQL temps réel</td><td>^5.x</td></tr>
+    <tr><td><code>provider</code></td><td>Gestion d'état</td><td>^6.x</td></tr>
+    <tr><td><code>go_router</code></td><td>Navigation déclarative</td><td>^14.x</td></tr>
+    <tr><td><code>flutter_local_notifications</code></td><td>Notifications programmées</td><td>^18.x</td></tr>
+    <tr><td><code>timezone</code></td><td>Fuseaux horaires pour notifications</td><td>^0.9.x</td></tr>
+    <tr><td><code>shared_preferences</code></td><td>Préférences locales (langue, notifs)</td><td>^2.x</td></tr>
+    <tr><td><code>fl_chart</code></td><td>Graphiques (barres, camembert)</td><td>^0.69.x</td></tr>
+    <tr><td><code>flutter_animate</code></td><td>Animations déclaratives</td><td>^4.x</td></tr>
+    <tr><td><code>intl</code></td><td>Formatage des dates</td><td>^0.19.x</td></tr>
+  </table>
+</section>
+
+<!-- ─────────────────────────────────────────────── 2. AUTH -->
+<section id="auth" class="break">
+  <h1 class="sec-title">2. Authentification &amp; Gestion des Utilisateurs</h1>
+
+  <h2 class="sub-title">2.1 Flux d'Authentification</h2>
+  <p>L'authentification est gérée par <strong>Firebase Authentication</strong> avec email/mot de passe. Un système de guards dans le router redirige automatiquement l'utilisateur selon son état.</p>
+
+  <div class="flow">
+    <div class="flow-step">Ouverture App</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">Splash Screen</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">Langue choisie ?</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">Connecté ?</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">Profil complet ?</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">Dashboard</div>
+  </div>
+
+  <h2 class="sub-title">2.2 AuthProvider</h2>
+  <p>Le fichier <code>auth_provider.dart</code> contient la classe <code>AuthProvider</code> qui étend <code>ChangeNotifier</code>. Elle écoute le stream <code>FirebaseAuth.instance.authStateChanges()</code> en temps réel.</p>
+
+  <pre><code>// Trois états possibles
+enum AuthStatus { unknown, authenticated, unauthenticated }
+
+// Connexion
+Future&lt;void&gt; signIn(String email, String password) async {
+  await FirebaseAuth.instance.signInWithEmailAndPassword(
+    email: email, password: password);
+}
+
+// Inscription — crée le compte Auth ET le document Firestore utilisateur
+Future&lt;void&gt; register(String email, String password, String name) async {
+  final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(...);
+  await FirebaseFirestore.instance
+      .collection('users').doc(cred.user!.uid)
+      .set({'name': name, 'email': email, 'created_at': FieldValue.serverTimestamp()});
+}</code></pre>
+
+  <h2 class="sub-title">2.3 Modèle Utilisateur (UserModel)</h2>
+  <p>Le profil utilisateur est stocké dans la collection Firestore <code>/users/{uid}</code>. Chaque champ est calculé et persisté lors du setup de profil.</p>
+
+  <table>
+    <tr><th>Champ Firestore</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>name</code></td><td>String</td><td>Prénom et nom</td></tr>
+    <tr><td><code>email</code></td><td>String</td><td>Email de connexion</td></tr>
+    <tr><td><code>age</code></td><td>int</td><td>Âge en années</td></tr>
+    <tr><td><code>gender</code></td><td>String</td><td><code>male</code> ou <code>female</code></td></tr>
+    <tr><td><code>weight_kg</code></td><td>double</td><td>Poids en kilogrammes</td></tr>
+    <tr><td><code>height_cm</code></td><td>double</td><td>Taille en centimètres</td></tr>
+    <tr><td><code>activity_level</code></td><td>String</td><td><code>sedentary</code> | <code>light</code> | <code>moderate</code> | <code>active</code> | <code>very_active</code></td></tr>
+    <tr><td><code>goal</code></td><td>String</td><td><code>weight_loss</code> | <code>muscle_gain</code> | <code>maintenance</code></td></tr>
+    <tr><td><code>daily_calories</code></td><td>double</td><td>Besoin calorique journalier calculé</td></tr>
+    <tr><td><code>profile_complete</code></td><td>bool</td><td>Guard de navigation : <code>false</code> → ProfileSetup</td></tr>
+  </table>
+
+  <h2 class="sub-title">2.4 Calcul du Besoin Calorique</h2>
+  <p>Le besoin calorique est calculé automatiquement depuis les données du profil en utilisant la formule de <strong>Mifflin-St Jeor</strong>, la plus précise pour la population générale :</p>
+
+  <pre><code>// Métabolisme de base (BMR)
+double bmr;
+if (gender == 'male') {
+  bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+} else {
+  bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+}
+
+// Facteur d'activité (TDEE = Total Daily Energy Expenditure)
+const activityFactors = {
+  'sedentary':   1.2,
+  'light':       1.375,
+  'moderate':    1.55,
+  'active':      1.725,
+  'very_active': 1.9,
+};
+double tdee = bmr * activityFactors[activityLevel]!;
+
+// Ajustement selon l'objectif
+if (goal == 'weight_loss')  tdee -= 400;  // déficit calorique
+if (goal == 'muscle_gain')  tdee += 300;  // surplus anabolique</code></pre>
+
+  <p>Les objectifs en macronutriments (<code>protein_target</code>, <code>carbs_target</code>, <code>fat_target</code>) sont également calculés : 30% protéines, 45% glucides, 25% lipides pour la prise de masse ; 35% / 40% / 25% pour la perte de poids.</p>
+
+  <h2 class="sub-title">2.5 Page d'Inscription et Connexion</h2>
+  <p>La page d'authentification (<code>login_page.dart</code>) gère les deux modes (connexion / inscription) dans un seul widget via un <code>AnimatedSwitcher</code>. Elle affiche le logo réel de l'application (<code>assets/images/logo.png</code>) dans deux tailles selon l'espace disponible (mode compact keyboard-up : 48px ; mode normal : 80px).</p>
+</section>
+
+<!-- ─────────────────────────────────────────────── 3. NAVIGATION -->
+<section id="nav" class="break">
+  <h1 class="sec-title">3. Navigation &amp; Routing</h1>
+
+  <h2 class="sub-title">3.1 GoRouter</h2>
+  <p>La navigation est entièrement gérée par <strong>GoRouter</strong>, une librairie de routing déclaratif basée sur les URL pour Flutter. Deux clés globales de navigateur sont définies :</p>
+  <ul>
+    <li><code>rootNavigatorKey</code> — Le navigateur racine (pages plein écran)</li>
+    <li><code>shellNavigatorKey</code> — Le navigateur interne à la <code>ShellRoute</code> (pages avec barre du bas)</li>
+  </ul>
+
+  <h2 class="sub-title">3.2 Routes Définies</h2>
+  <table>
+    <tr><th>Constante</th><th>Path</th><th>Widget</th><th>Shell ?</th></tr>
+    <tr><td><code>kRouteLanguage</code></td><td><code>/language</code></td><td>LanguageSelectionPage</td><td>Non</td></tr>
+    <tr><td><code>kRouteLogin</code></td><td><code>/login</code></td><td>LoginPage</td><td>Non</td></tr>
+    <tr><td><code>kRouteRegister</code></td><td><code>/register</code></td><td>RegisterPage</td><td>Non</td></tr>
+    <tr><td><code>kRouteProfileSetup</code></td><td><code>/profile-setup</code></td><td>ProfileSetupPage</td><td>Non</td></tr>
+    <tr><td><code>kRouteDashboard</code></td><td><code>/</code></td><td>DashboardPage</td><td>Oui</td></tr>
+    <tr><td><code>kRoutePlan</code></td><td><code>/plan</code></td><td>MealPlanPage</td><td>Oui</td></tr>
+    <tr><td><code>kRouteJournal</code></td><td><code>/journal</code></td><td>JournalPage</td><td>Oui</td></tr>
+    <tr><td><code>kRouteProfile</code></td><td><code>/profile</code></td><td>ProfilePage</td><td>Oui</td></tr>
+    <tr><td><code>kRouteAddMeal</code></td><td><code>/add-meal</code></td><td>AddMealPage</td><td>Non</td></tr>
+    <tr><td><code>kRouteMealSummary</code></td><td><code>/meal-summary</code></td><td>MealSummaryPage</td><td>Non</td></tr>
+    <tr><td><code>kRouteNotifications</code></td><td><code>/notifications</code></td><td>NotificationsPage</td><td>Non</td></tr>
+  </table>
+
+  <h2 class="sub-title">3.3 Guards de Navigation (Redirect)</h2>
+  <p>La logique de redirection est centralisée dans la fonction <code>redirect</code> du GoRouter. Elle s'exécute à chaque changement de route ET à chaque fois que l'un des <code>Listenable</code> (AuthProvider ou LanguageProvider) notifie un changement :</p>
+
+  <pre><code>redirect: (context, state) {
+  // 1. Langue non choisie → page de sélection de langue
+  if (!lang.isSelected) return kRouteLanguage;
+
+  // 2. Non authentifié → page de connexion
+  if (!auth.isAuthenticated) return kRouteLogin;
+
+  // 3. Profil incomplet → setup du profil
+  if (!auth.isProfileComplete) return kRouteProfileSetup;
+
+  // Sinon : pas de redirection
+  return null;
+}</code></pre>
+</section>
+
+<!-- ─────────────────────────────────────────────── 4. I18N -->
+<section id="i18n" class="break">
+  <h1 class="sec-title">4. Internationalisation — 8 Langues</h1>
+
+  <h2 class="sub-title">4.1 Approche Choisie</h2>
+  <p>Au lieu du système standard Flutter (<code>flutter_localizations</code> + fichiers ARB), une solution <strong>sur-mesure</strong> a été développée : la classe <code>Tr</code> dans <code>lib/src/core/l10n/tr.dart</code>. Cette approche a été choisie pour sa simplicité de maintenance et l'absence de dépendances de génération de code.</p>
+
+  <div class="box box-green">
+    <strong>Avantage clé</strong>
+    Toutes les traductions sont dans un seul fichier Dart. Ajouter une langue = ajouter une colonne dans chaque getter. Aucune commande de build nécessaire.
+  </div>
+
+  <h2 class="sub-title">4.2 Langues Supportées</h2>
+  <div>
+    <span class="pill">🇫🇷 Français (défaut)</span>
+    <span class="pill">🇬🇧 Anglais</span>
+    <span class="pill">🇪🇸 Espagnol</span>
+    <span class="pill">🇩🇪 Allemand</span>
+    <span class="pill">🇨🇳 Chinois</span>
+    <span class="pill">🇸🇦 Arabe</span>
+    <span class="pill">🇮🇹 Italien</span>
+    <span class="pill">🇵🇹 Portugais</span>
+  </div>
+
+  <h2 class="sub-title">4.3 Structure de la Classe Tr</h2>
+  <pre><code>class Tr {
+  final String _lang; // code langue actif
+
+  // Accès statique depuis n'importe où dans le widget tree
+  static Tr of(BuildContext context) {
+    final code = context.watch&lt;LanguageProvider&gt;().code;
+    return Tr._(code);
+  }
+
+  // Sélecteur : retourne la chaîne pour la langue active
+  String _s(String fr, String en, String es, String de,
+            String zh, String ar, String it, String pt) =&gt;
+      switch (_lang) {
+        'en' =&gt; en, 'es' =&gt; es, 'de' =&gt; de,
+        'zh' =&gt; zh, 'ar' =&gt; ar, 'it' =&gt; it, 'pt' =&gt; pt,
+        _    =&gt; fr, // français par défaut
+      };
+
+  // Exemple de getter
+  String get pageAddMeal =&gt; _s(
+    'Ajouter un repas',
+    'Add a meal',
+    'Agregar una comida',
+    'Mahlzeit hinzufügen',
+    '添加餐食',
+    'إضافة وجبة',
+    'Aggiungi un pasto',
+    'Adicionar refeição',
+  );
+}</code></pre>
+
+  <h2 class="sub-title">4.4 Persistance de la Langue</h2>
+  <p>Le <code>LanguageProvider</code> sauvegarde le code langue dans <code>SharedPreferences</code> avec la clé <code>'lang'</code>. Au démarrage, <code>initialize()</code> lit cette valeur et configure le <code>Locale</code> du <code>MaterialApp</code>.</p>
+
+  <h2 class="sub-title">4.5 Page de Sélection de Langue</h2>
+  <p>La page <code>LanguageSelectionPage</code> est la première page visible lors de la toute première ouverture de l'application. Elle affiche :</p>
+  <ul>
+    <li>Le logo réel de l'application (<code>logo.png</code>) avec le wordmark "NutriTrack" en dégradé vert/blanc</li>
+    <li>Une grille de 8 cartes de langues avec drapeau, nom natif et nom en français</li>
+    <li>Un fond animé avec des orbes colorées (CustomPainter, 12 secondes, repeat/reverse)</li>
+    <li>Une grille de points animée (CustomPainter statique)</li>
+    <li>Un bouton CTA qui s'active dès qu'une langue est sélectionnée, avec le label traduit dans la langue choisie</li>
+  </ul>
+
+  <div class="box box-info">
+    <strong>Note technique : correction du logo</strong>
+    Les pages de sélection de langue, connexion et inscription affichaient précédemment un "N" dessiné manuellement avec ShaderMask et des indicateurs _GaugeDot. Ces éléments ont été remplacés par <code>Image.asset('assets/images/logo.png')</code> pour afficher le vrai logo de l'application.
+  </div>
+
+  <h2 class="sub-title">4.6 Support RTL (Arabe)</h2>
+  <p>Le support de l'arabe (lecture droite-à-gauche) est activé via les <code>localizationsDelegates</code> globaux dans <code>ApplicationView</code> : <code>GlobalMaterialLocalizations.delegate</code>, <code>GlobalWidgetsLocalizations.delegate</code> et <code>GlobalCupertinoLocalizations.delegate</code>. Flutter inverse automatiquement la mise en page pour les langues RTL.</p>
+</section>
+
+<!-- ─────────────────────────────────────────────── 5. DASHBOARD -->
+<section id="dashboard" class="break">
+  <h1 class="sec-title">5. Tableau de Bord (Dashboard)</h1>
+
+  <h2 class="sub-title">5.1 Vue d'Ensemble</h2>
+  <p>Le <code>DashboardPage</code> est la page d'accueil de l'application. Elle affiche en temps réel l'état nutritionnel de la journée, les repas enregistrés, et une analyse des risques sanitaires.</p>
+
+  <h2 class="sub-title">5.2 Flux de Données Temps Réel</h2>
+  <p>Au lieu d'une simple requête HTTP, le dashboard utilise un <strong>stream Firestore</strong> qui maintient une connexion permanente. Toute modification (ajout ou suppression de repas) déclenche automatiquement un recalcul et un re-rendu de l'interface, sans intervention de l'utilisateur.</p>
+
+  <pre><code>// Dans NutritionProvider.loadToday()
+_todayStreamSub = _db
+    .collection('users').doc(uid).collection('meals')
+    .where('date', isEqualTo: today)
+    .orderBy('created_at')
+    .snapshots()  // ← Stream temps réel
+    .listen((snap) {
+      final meals = snap.docs
+          .map((d) =&gt; MealModel.fromFirestore(d.id, d.data()))
+          .toList();
+      _todaySummary = DaySummary.fromMeals(
+          date: today, meals: meals, target: _cachedTarget);
+      notifyListeners(); // ← Déclenche le re-rendu du dashboard
+    });</code></pre>
+
+  <h2 class="sub-title">5.3 Composants du Dashboard</h2>
+
+  <h3 class="sub-sub">AppBar avec bilan calorique</h3>
+  <p>Un <code>SliverAppBar</code> extensible avec dégradé vert affiche un résumé visuel : anneau de progression circulaire montrant les calories consommées vs l'objectif, les macronutriments (protéines, glucides, lipides), et le message d'accueil personnalisé.</p>
+
+  <h3 class="sub-sub">Cartes de Repas (MealCard)</h3>
+  <p>Chaque repas de la journée est affiché dans une <code>MealCard</code> qui montre :</p>
+  <ul>
+    <li>L'icône du type de repas avec couleur selon le score santé (vert/orange/rouge)</li>
+    <li>Le nombre d'aliments et les macros sous forme de chips colorés</li>
+    <li>Les calories totales du repas</li>
+    <li>Un badge de santé (Équilibré / À surveiller / Déséquilibré)</li>
+    <li>Un bouton de suppression (icône corbeille) — voir section 13</li>
+  </ul>
+  <p>Appuyer sur la carte ouvre un <code>DraggableScrollableSheet</code> (bottom sheet déroulant) avec le détail complet de chaque aliment.</p>
+
+  <h3 class="sub-sub">Carte Risques Sanitaires (HealthRiskCard)</h3>
+  <p>Une carte spéciale affiche les risques détectés par le <code>HealthRiskService</code> (voir section 12). Les risques sont codifiés par niveau : <span class="pill-red pill">Élevé</span> <span class="pill-orange pill">Modéré</span> <span class="pill pill">Faible</span>.</p>
+
+  <h2 class="sub-title">5.4 Résumé de Repas (MealSummaryPage)</h2>
+  <p>Après chaque enregistrement de repas, l'utilisateur est automatiquement redirigé vers <code>MealSummaryPage</code> qui affiche :</p>
+  <ul>
+    <li>Un banner coloré (vert/orange/rouge) selon le score de santé du repas</li>
+    <li>Un conseil personnalisé selon le score, l'objectif et les calories restantes</li>
+    <li>Une barre de progression de la journée avec statut (calories consommées vs objectif)</li>
+    <li>Un graphique en camembert des macronutriments du repas</li>
+    <li>La liste détaillée de chaque aliment avec poids, calories et macros</li>
+    <li>Deux boutons : retour au Dashboard ou ajouter un autre repas</li>
+  </ul>
+</section>
+
+<!-- ─────────────────────────────────────────────── 6. ADDMEAL -->
+<section id="addmeal" class="break">
+  <h1 class="sec-title">6. Enregistrement de Repas (AddMeal)</h1>
+
+  <h2 class="sub-title">6.1 Sélection Intelligente du Type de Repas</h2>
+  <p>L'un des aspects les plus sophistiqués de l'application : la page <code>AddMealPage</code> <strong>détermine automatiquement le prochain créneau repas</strong> en fonction de l'heure actuelle, et met en évidence uniquement ce créneau.</p>
+
+  <pre><code>static String _computeNextSlotId() {
+  const slots = [
+    ('breakfast',        7,  0),
+    ('morning_snack',    10, 0),
+    ('lunch',            13, 0),
+    ('afternoon_snack',  16, 30),
+    ('dinner',           19, 30),
+  ];
+  final now    = TimeOfDay.now();
+  final nowMin = now.hour * 60 + now.minute;
+
+  for (final (id, h, m) in slots) {
+    if (nowMin &lt; h * 60 + m) return id; // premier créneau non encore atteint
+  }
+  return 'breakfast'; // après 19h30 → prépare le petit-déj du lendemain
+}</code></pre>
+
+  <div class="box box-green">
+    <strong>Comportement visuel</strong>
+    Le créneau actif affiche un badge "Prochain" traduit dans la langue choisie. Les autres créneaux sont à 30% d'opacité et non-cliquables. Le créneau actif sélectionné a une bordure colorée pleine (primary).
+  </div>
+
+  <h2 class="sub-title">6.2 Mapping Slot → Type de Repas</h2>
+  <p>L'application distingue 5 créneaux horaires mais seulement 4 types de repas pour la base de données. La collation du matin et celle de l'après-midi sont toutes deux enregistrées comme <code>'snack'</code> en base.</p>
+
+  <pre><code>static String _slotIdToMealType(String slotId) =&gt; switch (slotId) {
+  'breakfast' =&gt; 'breakfast',
+  'lunch'     =&gt; 'lunch',
+  'dinner'    =&gt; 'dinner',
+  _           =&gt; 'snack',  // morning_snack ET afternoon_snack → snack
+};</code></pre>
+
+  <h2 class="sub-title">6.3 Recherche et Sélection d'Aliments</h2>
+  <p>La recherche d'aliments interroge la collection Firestore <code>/foods</code> (pré-remplie par <code>SeedService</code> au premier démarrage). L'utilisateur peut :</p>
+  <ol>
+    <li>Taper un nom d'aliment dans la barre de recherche</li>
+    <li>Sélectionner un aliment dans les résultats</li>
+    <li>Saisir la quantité en grammes</li>
+    <li>Voir instantanément les macros calculés pour cette quantité</li>
+    <li>Ajouter autant d'aliments que nécessaire</li>
+  </ol>
+
+  <h2 class="sub-title">6.4 Calcul du Score de Santé</h2>
+  <p>Au moment de l'enregistrement, le <code>NutritionService.computeHealthScore()</code> attribue un score au repas :</p>
+  <table>
+    <tr><th>Score</th><th>Condition</th><th>Signification</th></tr>
+    <tr><td><span class="pill">green</span></td><td>Macros équilibrés, calories dans l'objectif</td><td>Repas bien équilibré</td></tr>
+    <tr><td><span class="pill-orange pill">orange</span></td><td>Légère déviation sur un macro ou calories</td><td>Repas acceptable, à surveiller</td></tr>
+    <tr><td><span class="pill-red pill">red</span></td><td>Forte déviation ou calories excessives</td><td>Repas déséquilibré</td></tr>
+  </table>
+
+  <h2 class="sub-title">6.5 Annulation des Notifications Après Enregistrement</h2>
+  <p>Dès qu'un repas est sauvegardé avec succès, l'application annule les check-ins de rappel pour ce créneau et les reprogramme au lendemain :</p>
+
+  <pre><code>// Dans AddMealPage._save(), après succès du save :
+NotificationService.cancelAndRescheduleMealCheckins(
+  _activeSlotId,
+  langCode: context.read&lt;LanguageProvider&gt;().code,
+);</code></pre>
+
+  <p>Cela évite d'harceler l'utilisateur avec des notifications "avez-vous mangé ?" alors qu'il vient d'enregistrer son repas. Les notifications reprennent normalement le lendemain.</p>
+</section>
+
+<!-- ─────────────────────────────────────────────── 7. JOURNAL -->
+<section id="journal" class="break">
+  <h1 class="sec-title">7. Journal Alimentaire</h1>
+
+  <h2 class="sub-title">7.1 Structure</h2>
+  <p>La page <code>JournalPage</code> est organisée en deux onglets via un <code>TabController</code> :</p>
+  <ul>
+    <li><strong>7 derniers jours</strong> — Graphique à barres + résumé journalier</li>
+    <li><strong>Historique 30 jours</strong> — Liste avec statistiques globales</li>
+  </ul>
+
+  <h2 class="sub-title">7.2 Graphique à Barres des 7 Jours</h2>
+  <p>Le composant <code>_WeeklyBarChart</code> utilise la librairie <code>fl_chart</code> pour afficher un graphique interactif. Les barres changent de couleur selon les calories :</p>
+  <ul>
+    <li><span class="pill">Vert</span> — Moins de 90% de l'objectif</li>
+    <li><span class="pill pill-blue">Vert clair</span> — Entre 90% et 110% de l'objectif (zone idéale)</li>
+    <li><span class="pill-orange pill">Orange</span> — Moins de 50% (sous-alimentation)</li>
+    <li><span class="pill-red pill">Rouge</span> — Plus de 110% (surplus calorique)</li>
+  </ul>
+  <p>Une ligne pointillée orange indique l'objectif calorique journalier. Les abscisses affichent les initiales des jours de la semaine (L, M, Me, J, V, S, D).</p>
+
+  <h2 class="sub-title">7.3 Résumés Journaliers</h2>
+  <p>Chaque journée est représentée par une tuile <code>_DaySummaryTile</code> affichant :</p>
+  <ul>
+    <li>La date formatée en français (<code>DateFormat('EEE d MMM', 'fr_FR')</code>)</li>
+    <li>Les calories totales avec couleur selon le niveau</li>
+    <li>Une barre de progression linéaire</li>
+    <li>Le nombre de repas et le résumé des macros (P/G/L en grammes)</li>
+  </ul>
+
+  <h2 class="sub-title">7.4 Statistiques de l'Historique</h2>
+  <p>En haut de l'onglet historique, trois statistiques sont calculées dynamiquement :</p>
+  <ul>
+    <li><strong>Jours actifs</strong> — Nombre de jours avec au moins un repas enregistré</li>
+    <li><strong>Moy. kcal/jour</strong> — Moyenne des calories sur la période</li>
+    <li><strong>Adhérence</strong> — Pourcentage de l'objectif atteint en moyenne</li>
+  </ul>
+
+  <h2 class="sub-title">7.5 JournalProvider</h2>
+  <p>Le <code>JournalProvider</code> effectue deux requêtes Firestore distinctes :</p>
+  <pre><code>// 7 derniers jours
+Future&lt;void&gt; loadWeekly() async {
+  final from = DateTime.now().subtract(const Duration(days: 6));
+  final snap = await _db.collection('users').doc(uid).collection('meals')
+      .where('date', isGreaterThanOrEqualTo: fromStr)
+      .orderBy('date').get();
+  // Agrégation des repas par date → List&lt;DaySummary&gt;
+}
+
+// 30 derniers jours (même logique, période étendue)
+Future&lt;void&gt; loadHistory() async { ... }</code></pre>
+</section>
+
+<!-- ─────────────────────────────────────────────── 8. PLAN -->
+<section id="plan" class="break">
+  <h1 class="sec-title">8. Plan Alimentaire Personnalisé</h1>
+
+  <h2 class="sub-title">8.1 Génération du Plan</h2>
+  <p>Le <code>MealPlanService</code> génère un plan alimentaire complet adapté au profil de l'utilisateur. La méthode statique <code>generatePlan(user, langCode: )</code> analyse l'objectif et le niveau d'activité pour produire un <code>DayPlan</code>.</p>
+
+  <h2 class="sub-title">8.2 Structure d'un Plan</h2>
+  <pre><code>class DayPlan {
+  final List&lt;MealSlot&gt; slots;    // 5 créneaux repas
+  final int dailyCalories;        // objectif total
+  final String goal;              // weight_loss | muscle_gain | maintenance
+  final String personalMessage;   // message motivant personnalisé
+}
+
+class MealSlot {
+  final String id;         // 'breakfast', 'morning_snack', etc.
+  final String name;       // Traduit dans la langue choisie
+  final String emoji;      // 🌅 🍌 🍽 🥭 🌙
+  final TimeOfDay defaultTime; // Heure cible du repas
+  final int calorieTarget; // Cible calorique pour ce créneau
+  final List&lt;MealOption&gt; options; // Plusieurs options au choix
+  final String tip;        // Conseil nutritionnel pour ce créneau
+}</code></pre>
+
+  <h2 class="sub-title">8.3 Options Alimentaires par Objectif</h2>
+  <p>Chaque créneau propose plusieurs options adaptées à l'objectif de l'utilisateur. Voici la répartition pour la perte de poids :</p>
+
+  <table>
+    <tr><th>Créneau</th><th>Heure</th><th>Kcal cible</th><th>Exemples d'options</th></tr>
+    <tr><td>🌅 Petit-déjeuner</td><td>07:00</td><td>~350 kcal</td><td>Bouillie de maïs + œuf dur, Plantain + avocat</td></tr>
+    <tr><td>🍌 Collation matin</td><td>10:00</td><td>~180 kcal</td><td>Papaye + Arachides grillées, Ananas + Œuf dur</td></tr>
+    <tr><td>🍽 Déjeuner</td><td>13:00</td><td>~550 kcal</td><td>Ndolé + riz, Poisson grillé + légumes</td></tr>
+    <tr><td>🥭 Collation après-midi</td><td>16:30</td><td>~180 kcal</td><td>Mangue + cacahuètes, Banane + yaourt</td></tr>
+    <tr><td>🌙 Dîner</td><td>19:30</td><td>~450 kcal</td><td>Soupe légère + igname, Poulet grillé + haricots</td></tr>
+  </table>
+
+  <div class="box box-warn">
+    <strong>Correction de cohérence nutritionnelle (implémentée)</strong>
+    Les options initiales de collation proposaient uniquement des fruits et de l'eau (100% glucides, 0% protéines/lipides). Cela déclenchait une alerte "glucides excessifs" du système de risques sanitaires — une contradiction directe. Les collations ont été remplacées par des combinaisons équilibrées incluant des protéines et des lipides (arachides, œufs).
+  </div>
+
+  <h2 class="sub-title">8.4 Localisation Complète du Plan</h2>
+  <p>Tous les noms d'aliments, conseils et messages motivants sont traduits dans les 8 langues via la classe interne <code>_L</code> du service. Cela garantit une expérience cohérente peu importe la langue choisie.</p>
+
+  <h2 class="sub-title">8.5 Gestion des Notifications depuis la Page Plan</h2>
+  <p>La <code>MealPlanPage</code> intègre un toggle pour activer/désactiver les notifications de repas. Lorsque l'utilisateur active ce toggle :</p>
+  <ol>
+    <li>L'état est persisté dans <code>SharedPreferences</code> (clé <code>'meal_notifications_enabled'</code>)</li>
+    <li><code>NotificationService.scheduleMealNotifications()</code> est appelé avec le plan actuel</li>
+    <li><code>NotificationService.scheduleDailyProgramNotification()</code> programme le programme du jour à 6h chaque matin</li>
+    <li><code>NotificationService.scheduleNutritionalTips()</code> programme 21 conseils nutritionnels</li>
+  </ol>
+  <p>La page gère également les permissions Android 13+ (<code>POST_NOTIFICATIONS</code>) et l'optimisation de batterie. Si les alarmes exactes ne sont pas disponibles, l'application bascule automatiquement sur les alarmes inexactes.</p>
+</section>
+
+<!-- ─────────────────────────────────────────────── 9. PROFIL -->
+<section id="profile" class="break">
+  <h1 class="sec-title">9. Profil Utilisateur</h1>
+
+  <h2 class="sub-title">9.1 Deux Pages de Profil</h2>
+  <p>Il existe deux pages de profil distinctes avec des rôles différents :</p>
+  <ul>
+    <li><strong>ProfileSetupPage</strong> — Affichée une seule fois lors de la première connexion. Collecte les données biométriques et l'objectif. Non accessible après complétion.</li>
+    <li><strong>ProfilePage</strong> — Accessible depuis la barre de navigation. Permet de modifier ses données, de voir ses statistiques et de se déconnecter.</li>
+  </ul>
+
+  <h2 class="sub-title">9.2 Données Collectées lors du Setup</h2>
+  <p>La <code>ProfileSetupPage</code> guide l'utilisateur à travers un formulaire multi-étapes collectant : âge, genre, poids, taille, niveau d'activité physique et objectif nutritionnel. Le besoin calorique et les cibles de macros sont calculés en temps réel et affichés avant confirmation.</p>
+
+  <h2 class="sub-title">9.3 Modification du Profil</h2>
+  <p>Depuis la <code>ProfilePage</code>, l'utilisateur peut modifier ses données. Après chaque modification, le plan alimentaire est automatiquement régénéré et les notifications reprogrammées pour refléter les nouveaux objectifs.</p>
+</section>
+
+<!-- ─────────────────────────────────────────────── 10. NOTIFICATIONS -->
+<section id="notif" class="break">
+  <h1 class="sec-title">10. Système de Notifications Intelligentes</h1>
+
+  <h2 class="sub-title">10.1 Vue d'Ensemble</h2>
+  <p>Le système de notifications est l'une des fonctionnalités les plus complexes de l'application. Il implémente un <strong>cycle intelligent de rappels par créneau repas</strong> : rappel avant le repas, notification à l'heure du repas, puis check-ins réguliers jusqu'à ce que le repas soit enregistré.</p>
+
+  <h2 class="sub-title">10.2 Cycle de Notifications par Créneau</h2>
+  <p>Pour chaque créneau repas (ex. déjeuner à 13h00), le cycle est :</p>
+
+  <div class="flow">
+    <div class="flow-step">12h30 — Rappel -30 min<br><small>"🍽 Déjeuner dans 30 min"</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">13h00 — Heure du repas<br><small>"🍽 C'est l'heure !"</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">13h30 — Check-in 1<br><small>"Avez-vous mangé ?"</small></div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">14h00 — Check-in 2</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">... jusqu'à 16h00<br><small>(créneau suivant -30)</small></div>
+  </div>
+
+  <div class="box box-green">
+    <strong>Comportement intelligent</strong>
+    Dès que l'utilisateur enregistre un repas, tous les check-ins restants pour ce créneau sont annulés et reprogrammés au lendemain. Cela évite le harcèlement tout en maintenant le cycle quotidien.
+  </div>
+
+  <h2 class="sub-title">10.3 Identifiants de Notifications</h2>
+  <p>Chaque notification possède un identifiant unique calculé selon un schéma fixe. Cela permet de cibler précisément les notifications à annuler/reprogrammer :</p>
+
+  <table>
+    <tr><th>Créneau</th><th>Base ID</th><th>-30 min</th><th>T+0</th><th>Check-ins</th></tr>
+    <tr><td>🌅 Petit-déjeuner</td><td>100</td><td>100</td><td>101</td><td>102–109</td></tr>
+    <tr><td>🍌 Collation matin</td><td>110</td><td>110</td><td>111</td><td>112–119</td></tr>
+    <tr><td>🍽 Déjeuner</td><td>120</td><td>120</td><td>121</td><td>122–129</td></tr>
+    <tr><td>🥭 Collation après-midi</td><td>130</td><td>130</td><td>131</td><td>132–139</td></tr>
+    <tr><td>🌙 Dîner</td><td>140</td><td>140</td><td>141</td><td>142–149</td></tr>
+    <tr><td>📋 Programme du jour (×7)</td><td>200</td><td colspan="3">200–206 (un par jour de la semaine)</td></tr>
+    <tr><td>🌿 Conseils nutritionnels</td><td>300</td><td colspan="3">300–306 matin, 310–316 midi, 320–326 soir</td></tr>
+  </table>
+
+  <h2 class="sub-title">10.4 Trois Canaux Android</h2>
+  <p>Trois canaux de notification distincts sont déclarés dans le manifest Android, permettant à l'utilisateur de contrôler chaque type indépendamment :</p>
+
+  <table>
+    <tr><th>Canal</th><th>ID</th><th>Importance</th><th>Contenu</th></tr>
+    <tr><td>Rappels de repas</td><td><code>meal_reminders</code></td><td>High</td><td>Rappel T-30 + notification à l'heure</td></tr>
+    <tr><td>Suivi des repas</td><td><code>meal_checkin</code></td><td>Default</td><td>Check-ins toutes les 30 min</td></tr>
+    <tr><td>Conseils nutritionnels</td><td><code>nutrition_tips</code></td><td>Default</td><td>Conseils matin/midi/soir</td></tr>
+  </table>
+
+  <h2 class="sub-title">10.5 Fuseaux Horaires</h2>
+  <p>Le service initialise les fuseaux horaires avec <code>timezone</code> et tente de définir <code>Africa/Douala</code> (UTC+1) comme fuseau local. Si le fuseau n'est pas disponible, UTC est utilisé comme fallback. Cela garantit que les notifications se déclenchent à l'heure locale correcte.</p>
+
+  <pre><code>tz_data.initializeTimeZones();
+try {
+  tz.setLocalLocation(tz.getLocation('Africa/Douala'));
+} catch (_) {
+  // UTC par défaut si le fuseau n'est pas disponible
+}</code></pre>
+
+  <h2 class="sub-title">10.6 Reprogrammation au Lendemain</h2>
+  <p>Quand un repas est enregistré, la méthode <code>cancelAndRescheduleMealCheckins()</code> annule les check-ins et les reprogramme au lendemain. La clé technique est d'utiliser <code>_tomorrowAt()</code> au lieu de <code>_todayAt()</code> : en donnant une date future garantie, la notification se déclenchera demain puis sera répétée quotidiennement via <code>DateTimeComponents.time</code>.</p>
+
+  <pre><code>static tz.TZDateTime _tomorrowAt(int h, int m) {
+  final now = tz.TZDateTime.now(tz.local);
+  // day + 1 garantit que la prochaine occurrence est bien demain
+  return tz.TZDateTime(tz.local, now.year, now.month, now.day + 1, h, m);
+}</code></pre>
+
+  <h2 class="sub-title">10.7 Payload JSON des Notifications</h2>
+  <p>Chaque notification transporte un payload JSON encodé permettant, lors du tap, de naviguer vers la bonne page ET d'ajouter la notification dans la boîte de réception in-app :</p>
+
+  <pre><code>// Payload encodé
+{"r": "addmeal", "t": "🍽 C'est l'heure du déjeuner !",
+ "b": "Profitez de ce moment...", "k": "mealtime", "s": "lunch"}
+
+// Décodage dans main.dart lors du tap
+final data  = jsonDecode(payload);
+final route = data['r'];   // 'addmeal' ou 'plan'
+final title = data['t'];   // Titre pour l'inbox
+final kind  = data['k'];   // 'meal', 'plan', 'tip', etc.</code></pre>
+
+  <h2 class="sub-title">10.8 Conseils Nutritionnels Rotatifs</h2>
+  <p>L'application programme 21 conseils nutritionnels (7 par créneau horaire : 8h, 14h, 20h). Les conseils sont rotatifs selon le jour de la semaine et traduits en français/anglais. Ils couvrent des thèmes variés : hydratation, composition des repas, habitudes alimentaires locales (plats africains : ndolé, njama-njama, okok, fufu), gestion du sommeil et de la faim.</p>
+</section>
+
+<!-- ─────────────────────────────────────────────── 11. INBOX -->
+<section id="inbox" class="break">
+  <h1 class="sec-title">11. Boîte de Réception In-App</h1>
+
+  <h2 class="sub-title">11.1 Pourquoi une Boîte de Réception ?</h2>
+  <p>Les notifications système Android disparaissent une fois lues. L'application implémente une boîte de réception in-app persistante qui conserve toutes les notifications importantes pour que l'utilisateur puisse les relire ultérieurement.</p>
+
+  <h2 class="sub-title">11.2 Modèle InAppNotif</h2>
+  <pre><code>class InAppNotif {
+  final String id;          // Identifiant unique (UUID ou timestamp)
+  final String title;       // Titre de la notification
+  final String body;        // Corps du message
+  final DateTime createdAt; // Horodatage de réception
+  final NotifType type;     // meal | plan | tip
+  final String route;       // Route de navigation au tap
+  bool isRead;              // false par défaut
+}
+
+enum NotifType { meal, plan, tip }</code></pre>
+
+  <h2 class="sub-title">11.3 InboxProvider</h2>
+  <p>Le <code>InboxProvider</code> maintient la liste des notifications en mémoire. Les méthodes clés sont :</p>
+  <ul>
+    <li><code>add(InAppNotif)</code> — Ajoute une notification au début de la liste</li>
+    <li><code>markRead(id)</code> — Marque une notification comme lue</li>
+    <li><code>markAllRead()</code> — Marque toutes comme lues (badge → 0)</li>
+    <li><code>remove(id)</code> — Supprime une notification</li>
+    <li><code>unreadCount</code> — Getter calculé pour le badge de la cloche</li>
+  </ul>
+
+  <h2 class="sub-title">11.4 Alimentation de l'Inbox depuis les Notifications</h2>
+  <p>Quand l'utilisateur tape sur une notification système (depuis le tiroir Android), le payload JSON est décodé dans <code>main.dart</code> et la notification est ajoutée à l'inbox via le contexte racine :</p>
+
+  <pre><code>NotificationService.onTap = (payload) {
+  final ctx = rootNavigatorKey.currentContext;
+  if (ctx == null || payload == null) return;
+  final data = jsonDecode(payload);
+
+  // Ajout à l'inbox in-app
+  ctx.read&lt;InboxProvider&gt;().add(InAppNotif(
+    id:        'tap_${DateTime.now().millisecondsSinceEpoch}',
+    title:     data['t'],
+    body:      data['b'],
+    createdAt: DateTime.now(),
+    type:      data['k'] == 'tip' ? NotifType.tip : NotifType.meal,
+    route:     data['r'] == 'addmeal' ? kRouteAddMeal : kRoutePlan,
+  ));
+
+  // Navigation
+  if (data['r'] == 'addmeal') ctx.push(kRouteAddMeal);
+  else ctx.go(kRoutePlan);
+};</code></pre>
+
+  <h2 class="sub-title">11.5 Cloche de Notifications Persistante</h2>
+  <p>Une icône de cloche flottante est affichée en permanence en haut à droite de toutes les pages de la navigation principale. Elle est implémentée dans <code>MainScaffold</code> via un <code>Stack</code> qui superpose le widget <code>_NotifBell</code> au-dessus du contenu de la page.</p>
+
+  <p>La cloche affiche un badge rouge avec le nombre de notifications non lues. Le badge change de forme automatiquement :</p>
+  <ul>
+    <li>Cercle pour 1–9 notifications</li>
+    <li>Rectangle arrondi pour 10+ notifications</li>
+    <li>"99+" pour plus de 99 notifications</li>
+  </ul>
+
+  <h2 class="sub-title">11.6 Page de Notifications (NotificationsPage)</h2>
+  <p>Un appui sur la cloche ouvre la <code>NotificationsPage</code> qui affiche la liste complète des notifications reçues, triées par date. Chaque item est coloré selon son type :</p>
+  <ul>
+    <li><span class="pill">Repas</span> — Vert (couleur primaire)</li>
+    <li><span class="pill pill-blue">Plan</span> — Bleu</li>
+    <li><span class="pill-orange pill">Conseil</span> — Orange</li>
+  </ul>
+  <p>Un appui sur un item marque la notification comme lue et navigue vers la page correspondante. Un bouton "Tout marquer comme lu" est disponible en haut de la page.</p>
+</section>
+
+<!-- ─────────────────────────────────────────────── 12. RISK -->
+<section id="risk" class="break">
+  <h1 class="sec-title">12. Analyse des Risques Sanitaires</h1>
+
+  <h2 class="sub-title">12.1 Principe</h2>
+  <p>Le <code>HealthRiskService</code> analyse le <code>DaySummary</code> (résumé nutritionnel de la journée) et détecte les déviations potentiellement problématiques pour la santé. Les risques sont classifiés en trois niveaux de gravité et associés à des pathologies connues.</p>
+
+  <h2 class="sub-title">12.2 Garde-fous Anti-Faux-Positifs</h2>
+  <p>Un problème critique identifié et corrigé : l'analyse des ratios de macronutriments sur une journée incomplète générait des alertes erronées. Par exemple, une collation de 170 kcal composée uniquement de fruits représente 100% de glucides — ce qui déclenchait une alerte "diabète de type 2" alors que la journée n'était pas terminée.</p>
+
+  <p>Deux gardes ont été ajoutées :</p>
+  <pre><code>// Garde 1 : Les ratios macros ne sont fiables qu'à partir de 400 kcal
+// En dessous, une seule collation fausse tous les pourcentages
+final hasRatioData = cal &gt;= 400;
+
+// Garde 2 : L'alerte de déficit n'a de sens qu'en fin de journée,
+// quand au moins la moitié de l'objectif est atteinte
+final hasDayData = target &gt; 0 &amp;&amp; cal &gt;= target * 0.50;</code></pre>
+
+  <h2 class="sub-title">12.3 Risques Détectés</h2>
+  <table>
+    <tr><th>Condition</th><th>Pathologie Associée</th><th>Niveau</th><th>Garde requise</th></tr>
+    <tr><td>Ratio &gt; 1.50 (excès +50%)</td><td>Obésité &amp; Syndrome métabolique</td><td><span class="pill-red pill">Élevé</span></td><td>Aucune</td></tr>
+    <tr><td>Ratio &gt; 1.50</td><td>Maladies cardiovasculaires</td><td><span class="pill-red pill">Élevé</span></td><td>Aucune</td></tr>
+    <tr><td>Ratio &gt; 1.25</td><td>Surpoids &amp; Diabète type 2</td><td><span class="pill-orange pill">Modéré</span></td><td>Aucune</td></tr>
+    <tr><td>Ratio &lt; 0.60 et &gt;50% journée</td><td>Malnutrition &amp; Anémie</td><td><span class="pill-orange pill">Modéré</span></td><td>hasDayData</td></tr>
+    <tr><td>Lipides &gt; 40% des calories</td><td>Hypercholestérolémie</td><td><span class="pill-orange pill">Modéré/Élevé</span></td><td>hasRatioData</td></tr>
+    <tr><td>Lipides &gt; 45% des calories</td><td>Pancréatite</td><td><span class="pill-orange pill">Modéré</span></td><td>hasRatioData</td></tr>
+    <tr><td>Glucides &gt; 65% des calories</td><td>Diabète type 2 &amp; Résistance insuline</td><td><span class="pill-orange pill">Modéré</span></td><td>hasRatioData</td></tr>
+    <tr><td>Protéines &lt; 10% et cal &gt; 500</td><td>Dénutrition protéique</td><td><span class="pill">Faible</span></td><td>hasRatioData</td></tr>
+    <tr><td>Lipides élevés + protéines basses</td><td>Stéatose hépatique</td><td><span class="pill-orange pill">Modéré</span></td><td>hasRatioData</td></tr>
+    <tr><td>Cal &gt; 3500 et lipides &gt; 35%</td><td>Hypertension artérielle</td><td><span class="pill-orange pill">Modéré</span></td><td>hasRatioData</td></tr>
+  </table>
+
+  <div class="box box-warn">
+    <strong>Disclaimer important affiché dans l'app</strong>
+    "NutriTrack est un outil d'aide au suivi. Consultez un professionnel de santé avant tout régime." Ce message apparaît sur la page de résumé de repas.
+  </div>
+
+  <h2 class="sub-title">12.4 Affichage des Risques</h2>
+  <p>Les risques sont triés du plus grave au moins grave (<code>risks.sort((a, b) =&gt; b.level.index.compareTo(a.level.index))</code>) et affichés dans la <code>HealthRiskCard</code> du dashboard. Chaque risque est présenté avec :</p>
+  <ul>
+    <li>La pathologie concernée</li>
+    <li>La raison spécifique (avec les valeurs réelles : "Les glucides représentent 72% de vos calories")</li>
+    <li>Une recommandation actionnable</li>
+    <li>Un indicateur de niveau de risque coloré</li>
+  </ul>
+</section>
+
+<!-- ─────────────────────────────────────────────── 13. DELETE -->
+<section id="delete" class="break">
+  <h1 class="sec-title">13. Suppression de Repas</h1>
+
+  <h2 class="sub-title">13.1 Fonctionnement</h2>
+  <p>Chaque <code>MealCard</code> affiche un bouton corbeille dans le coin inférieur droit. Un appui déclenche une boîte de dialogue de confirmation avant la suppression réelle, protégeant contre les suppressions accidentelles.</p>
+
+  <h2 class="sub-title">13.2 Problèmes Identifiés et Corrigés</h2>
+
+  <h3 class="sub-sub">Problème 1 : Zone de tap trop petite (HitTest)</h3>
+  <p>Le <code>GestureDetector</code> autour de l'icône corbeille utilisait le comportement par défaut <code>HitTestBehavior.deferToChild</code>. Cela signifie que la zone de détection se limitait à la surface peinte de l'icône (18×18 pixels). Un tap dans la zone de padding tombait sur l'<code>InkWell</code> parent, qui ouvrait le détail du repas au lieu d'afficher la confirmation de suppression.</p>
+
+  <pre><code>// AVANT (ne fonctionnait pas de façon fiable)
+GestureDetector(
+  onTap: () =&gt; _confirmDelete(context, t),
+  child: Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Icon(Icons.delete_outline_rounded, size: 18),
+  ),
+)
+
+// APRÈS (fonctionne correctement)
+GestureDetector(
+  behavior: HitTestBehavior.opaque, // ← clé du correctif
+  onTap: () =&gt; _confirmDelete(context, t),
+  child: Padding(
+    padding: const EdgeInsets.fromLTRB(12, 8, 0, 0), // zone élargie
+    child: Icon(Icons.delete_outline_rounded, size: 22),
+  ),
+)</code></pre>
+
+  <div class="box box-info">
+    <strong>HitTestBehavior.opaque</strong>
+    Avec ce mode, le GestureDetector capture TOUS les taps dans sa zone (y compris les zones transparentes/padding) et BLOQUE la propagation vers les widgets parents. Sans cela, les taps dans le padding remontaient jusqu'à l'InkWell.
+  </div>
+
+  <h3 class="sub-sub">Problème 2 : Erreur Firestore silencieuse</h3>
+  <p>La méthode <code>deleteMeal</code> capturait les exceptions Firestore sans aucun feedback visuel. Si la suppression échouait (problème de permissions, réseau, etc.), le repas restait affiché et l'utilisateur avait l'impression que "rien ne se passait".</p>
+
+  <pre><code>// AVANT — erreur silencieuse
+Future&lt;void&gt; deleteMeal(String mealId, String date) async {
+  try {
+    await _db.collection('users').doc(uid)
+             .collection('meals').doc(mealId).delete();
+  } catch (e) {
+    _todayError = e.toString(); // stocké mais jamais affiché !
+  }
+}
+
+// APRÈS — retourne un bool + SnackBar d'erreur
+Future&lt;bool&gt; deleteMeal(String mealId, String date) async {
+  try {
+    await _db.collection('users').doc(uid)
+             .collection('meals').doc(mealId).delete();
+    return true;
+  } catch (e) {
+    _todayError = e.toString();
+    notifyListeners();
+    return false;
+  }
+}
+
+// Dans dashboard_page.dart
+onDelete: () async {
+  final ok = await nutrition.deleteMeal(today.meals[i].id, today.date);
+  if (!ok &amp;&amp; context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('Impossible de supprimer le repas'),
+      backgroundColor: Colors.red,
+    ));
+  }
+}</code></pre>
+
+  <h2 class="sub-title">13.3 Mise à Jour Automatique après Suppression</h2>
+  <p>Grâce au stream Firestore temps réel actif dans le <code>NutritionProvider</code>, la suppression d'un document dans Firestore déclenche automatiquement un événement sur le stream, qui met à jour <code>_todaySummary</code> et appelle <code>notifyListeners()</code>. Le dashboard se re-rend immédiatement sans aucune intervention supplémentaire.</p>
+</section>
+
+<!-- ─────────────────────────────────────────────── 14. SCAFFOLD -->
+<section id="scaffold" class="break">
+  <h1 class="sec-title">14. Navigation Principale &amp; Barre du Bas</h1>
+
+  <h2 class="sub-title">14.1 Architecture ShellRoute</h2>
+  <p>Les quatre pages principales (Dashboard, Plan, Journal, Profil) partagent une interface commune via une <code>ShellRoute</code> GoRouter. Le <code>MainScaffold</code> est le widget englobant qui ajoute la barre de navigation, le FAB et la cloche de notifications à toutes ces pages.</p>
+
+  <h2 class="sub-title">14.2 Barre de Navigation Inférieure Personnalisée</h2>
+  <p>La barre de navigation n'utilise pas le <code>BottomNavigationBar</code> standard de Flutter, mais un widget personnalisé <code>_BottomBar</code> avec un design "pill" pour l'élément actif. L'élément sélectionné est mis en évidence avec un fond coloré arrondi, tandis que les non-sélectionnés n'affichent que l'icône grisée.</p>
+
+  <h2 class="sub-title">14.3 FAB Central</h2>
+  <p>Un bouton d'action flottant vert avec dégradé est centré sur la barre de navigation. Il est implémenté via <code>FloatingActionButtonLocation.centerDocked</code>. Un appui navigue vers <code>AddMealPage</code> via <code>context.push(kRouteAddMeal)</code> (push = la barre reste visible à l'arrière).</p>
+
+  <h2 class="sub-title">14.4 Cloche Overlay</h2>
+  <p>La cloche de notifications est implémentée comme un overlay <code>Stack</code> dans le <code>MainScaffold</code>, positionnée en haut à droite via <code>Align(alignment: Alignment.topRight)</code>. Elle est visible sur toutes les pages de la shell et mise à jour en temps réel via <code>Consumer&lt;InboxProvider&gt;</code>.</p>
+</section>
+
+<!-- ─────────────────────────────────────────────── 15. FIREBASE -->
+<section id="firebase" class="break">
+  <h1 class="sec-title">15. Intégration Firebase</h1>
+
+  <h2 class="sub-title">15.1 Structure Firestore</h2>
+  <p>La base de données Firestore est organisée en deux collections principales :</p>
+
+  <pre><code>firestore/
+├── users/
+│   └── {uid}/
+│       ├── [document utilisateur : nom, email, profil, objectifs]
+│       └── meals/
+│           └── {mealId}/
+│               ├── date           : "2026-06-19"
+│               ├── meal_type      : "breakfast" | "lunch" | "dinner" | "snack"
+│               ├── total_calories : 450.0
+│               ├── total_proteins : 32.5
+│               ├── total_carbs    : 48.0
+│               ├── total_fats     : 12.0
+│               ├── health_score   : "green" | "orange" | "red"
+│               ├── created_at     : Timestamp
+│               └── items          : Array [
+│                   { food_id, food_name, quantity_g,
+│                     calories_per_100g, proteins_per_100g,
+│                     carbs_per_100g, fats_per_100g }
+│               ]
+└── foods/
+    └── {foodId}/
+        ├── name
+        ├── category
+        ├── calories_per_100g
+        ├── proteins_per_100g
+        ├── carbs_per_100g
+        └── fats_per_100g</code></pre>
+
+  <h2 class="sub-title">15.2 Seed Service</h2>
+  <p>Le <code>SeedService</code> pré-remplit la collection <code>/foods</code> avec une base de données d'aliments africains et internationaux lors du premier démarrage. Il vérifie d'abord si la collection est vide avant d'insérer les données, évitant les doublons.</p>
+
+  <h2 class="sub-title">15.3 Requêtes Utilisées</h2>
+  <table>
+    <tr><th>Opération</th><th>Collection</th><th>Méthode Firestore</th></tr>
+    <tr><td>Stream des repas du jour</td><td>users/{uid}/meals</td><td><code>snapshots()</code> (temps réel)</td></tr>
+    <tr><td>Historique 7 / 30 jours</td><td>users/{uid}/meals</td><td><code>where('date', &gt;=).get()</code></td></tr>
+    <tr><td>Recherche d'aliments</td><td>foods</td><td><code>orderBy('name').get()</code> + filtre côté client</td></tr>
+    <tr><td>Enregistrer un repas</td><td>users/{uid}/meals</td><td><code>add()</code></td></tr>
+    <tr><td>Supprimer un repas</td><td>users/{uid}/meals</td><td><code>delete()</code></td></tr>
+    <tr><td>Lire / Mettre à jour le profil</td><td>users/{uid}</td><td><code>get()</code> / <code>update()</code></td></tr>
+  </table>
+</section>
+
+<!-- ─────────────────────────────────────────────── 16. THEME -->
+<section id="theme" class="break">
+  <h1 class="sec-title">16. Thème Visuel &amp; Design System</h1>
+
+  <h2 class="sub-title">16.1 Palette de Couleurs</h2>
+  <table>
+    <tr><th>Constante</th><th>Valeur Hex</th><th>Usage</th></tr>
+    <tr><td><code>AppColors.primary</code></td><td>#3FD9A0</td><td>Vert émeraude — CTA, accents, actif</td></tr>
+    <tr><td><code>AppColors.primaryLight</code></td><td>#7EEDC4</td><td>Variante claire du primaire</td></tr>
+    <tr><td><code>AppColors.background</code></td><td>#0F1923</td><td>Fond principal (mode sombre)</td></tr>
+    <tr><td><code>AppColors.surface</code></td><td>#1A2632</td><td>Cartes, surfaces élevées</td></tr>
+    <tr><td><code>AppColors.textPrimary</code></td><td>#E8EDF2</td><td>Texte principal</td></tr>
+    <tr><td><code>AppColors.textSecondary</code></td><td>#7A8FA6</td><td>Texte secondaire, labels</td></tr>
+    <tr><td><code>AppColors.orange</code></td><td>#F09058</td><td>Avertissements, objectif dépassé</td></tr>
+    <tr><td><code>AppColors.red</code></td><td>#E05555</td><td>Erreurs, risques élevés</td></tr>
+    <tr><td><code>AppColors.divider</code></td><td>#1E3040</td><td>Séparateurs, bordures</td></tr>
+  </table>
+
+  <h2 class="sub-title">16.2 Mode Sombre Exclusif</h2>
+  <p>L'application utilise un thème sombre défini dans <code>AppTheme.dark</code> (ThemeData). Il n'y a pas de mode clair — le design est pensé pour le mode sombre dès l'origine, ce qui donne une identité visuelle forte et réduit la consommation d'énergie sur les écrans AMOLED.</p>
+
+  <h2 class="sub-title">16.3 Animations</h2>
+  <p>Les animations sont gérées via la librairie <code>flutter_animate</code> qui offre une API déclarative et fluide. Chaque page et chaque carte utilise des animations d'entrée en chaîne (fade + slide) avec des délais progressifs pour créer un effet de cascade :</p>
+  <pre><code>MealCard(...)
+  .animate(delay: Duration(milliseconds: 250 + i * 60))
+  .fade(duration: 400.ms)
+  .slideY(begin: 0.08, end: 0)</code></pre>
+
+  <h2 class="sub-title">16.4 Dégradés</h2>
+  <ul>
+    <li><code>AppColors.headerGradient</code> — Dégradé vert utilisé dans toutes les AppBars</li>
+    <li><code>AppColors.primaryGradient</code> — Dégradé vert pour le FAB et les boutons principaux</li>
+  </ul>
+</section>
+
+<!-- ─────────────────────────────────────────────── 17. SUMMARY -->
+<section id="summary" class="break">
+  <h1 class="sec-title">17. Bilan &amp; Métriques du Projet</h1>
+
+  <h2 class="sub-title">17.1 Pages Implémentées</h2>
+  <table>
+    <tr><th>Page</th><th>Fichier</th><th>Complexité</th></tr>
+    <tr><td>Splash Screen</td><td>splash_screen.dart</td><td><span class="pill-gray pill">Simple</span></td></tr>
+    <tr><td>Sélection de Langue</td><td>language_selection_page.dart</td><td><span class="pill-orange pill">Moyenne</span></td></tr>
+    <tr><td>Connexion / Inscription</td><td>login_page.dart</td><td><span class="pill-orange pill">Moyenne</span></td></tr>
+    <tr><td>Setup du Profil</td><td>profile_setup_page.dart</td><td><span class="pill-orange pill">Moyenne</span></td></tr>
+    <tr><td>Dashboard</td><td>dashboard_page.dart</td><td><span class="pill-red pill">Élevée</span></td></tr>
+    <tr><td>Ajout de Repas</td><td>add_meal_page.dart</td><td><span class="pill-red pill">Élevée</span></td></tr>
+    <tr><td>Résumé de Repas</td><td>meal_summary_page.dart</td><td><span class="pill-orange pill">Moyenne</span></td></tr>
+    <tr><td>Journal Alimentaire</td><td>journal_page.dart</td><td><span class="pill-red pill">Élevée</span></td></tr>
+    <tr><td>Plan Alimentaire</td><td>meal_plan_page.dart</td><td><span class="pill-red pill">Élevée</span></td></tr>
+    <tr><td>Profil</td><td>profile_page.dart</td><td><span class="pill-orange pill">Moyenne</span></td></tr>
+    <tr><td>Notifications (inbox)</td><td>notifications_page.dart</td><td><span class="pill-orange pill">Moyenne</span></td></tr>
+  </table>
+
+  <h2 class="sub-title">17.2 Services Développés</h2>
+  <table>
+    <tr><th>Service</th><th>Responsabilité</th><th>Lignes approx.</th></tr>
+    <tr><td>NotificationService</td><td>Cycle intelligent de notifications, 3 canaux, 7 langues, JSON payload</td><td>~780</td></tr>
+    <tr><td>MealPlanService</td><td>Génération de plan, 5 créneaux, 3 objectifs, options localisées</td><td>~600</td></tr>
+    <tr><td>HealthRiskService</td><td>Analyse nutritionnelle, 10 conditions, gardes anti-faux-positifs</td><td>~175</td></tr>
+    <tr><td>NutritionService</td><td>Calcul des totaux et score de santé</td><td>~80</td></tr>
+    <tr><td>SeedService</td><td>Initialisation de la base de données aliments</td><td>~150</td></tr>
+  </table>
+
+  <h2 class="sub-title">17.3 Décisions Techniques Notables</h2>
+
+  <div class="box box-green">
+    <strong>Stream Firestore vs Polling</strong>
+    Le dashboard utilise un stream temps réel plutôt qu'une requête ponctuelle. Cela garantit que tout ajout ou suppression de repas (même depuis un autre appareil) se reflète immédiatement sans action de l'utilisateur.
+  </div>
+
+  <div class="box box-info">
+    <strong>Provider vs Bloc/Riverpod</strong>
+    Provider a été choisi pour sa simplicité et sa courbe d'apprentissage douce. Pour un projet de cette taille, Provider couvre tous les besoins sans surcharge architecturale.
+  </div>
+
+  <div class="box box-warn">
+    <strong>Localisation sur-mesure vs flutter_intl</strong>
+    La classe Tr custom évite la génération de code ARB et maintient toutes les traductions en un seul endroit. Avantage : zéro configuration, modification immédiate. Inconvénient : pas de pluralisation automatique (non nécessaire ici).
+  </div>
+
+  <div class="box box-gray">
+    <strong>GoRouter + ShellRoute pour la navigation persistante</strong>
+    La ShellRoute permet de conserver la barre de navigation et le FAB affichés en permanence sur les pages principales, tout en permettant une navigation push normale (AddMeal, Notifications) qui les masque.
+  </div>
+
+  <h2 class="sub-title">17.4 Résumé des Corrections Apportées</h2>
+  <table>
+    <tr><th>Problème</th><th>Cause</th><th>Correction</th></tr>
+    <tr><td>Logo générique sur les pages auth</td><td>ShaderMask "N" dessiné manuellement</td><td>Remplacement par Image.asset('logo.png')</td></tr>
+    <tr><td>Collation recommandée puis signalée déséquilibrée</td><td>Options 100% glucides (fruits+eau) + analyse sans seuil minimum</td><td>Options équilibrées (protéines+lipides) + garde hasRatioData ≥ 400 kcal</td></tr>
+    <tr><td>Bouton suppression inactif</td><td>HitTestBehavior.deferToChild + zone trop petite</td><td>HitTestBehavior.opaque + padding élargi</td></tr>
+    <tr><td>Suppression silencieuse sans feedback</td><td>deleteMeal() attrapait les erreurs sans les afficher</td><td>Retour bool + SnackBar rouge sur échec</td></tr>
+    <tr><td>Fausse alerte malnutrition</td><td>Alerte déficit déclenchée dès le matin</td><td>Garde hasDayData : au moins 50% de l'objectif atteint</td></tr>
+  </table>
+
+  <h2 class="sub-title">17.5 Configuration Android</h2>
+  <p>Plusieurs modifications ont été apportées au projet Android natif pour le bon fonctionnement des fonctionnalités avancées :</p>
+  <ul>
+    <li><strong>AndroidManifest.xml</strong> — Permissions ajoutées : <code>POST_NOTIFICATIONS</code>, <code>RECEIVE_BOOT_COMPLETED</code>, <code>USE_EXACT_ALARM</code>, <code>REQUEST_IGNORE_BATTERY_OPTIMIZATIONS</code>, <code>SCHEDULE_EXACT_ALARM</code></li>
+    <li><strong>MainActivity.kt</strong> — Canal natif <code>nutritrack/battery</code> implémenté via <code>MethodChannel</code> pour vérifier et demander l'exemption d'optimisation de batterie</li>
+    <li><strong>build.gradle.kts</strong> — <code>minSdk</code> configuré pour supporter les API de notifications modernes</li>
+  </ul>
+
+  <br><br>
+  <div style="text-align: center; padding: 30px; border-top: 2px solid #3fd9a0; margin-top: 40px;">
+    <div style="font-size: 2rem; margin-bottom: 10px;">🥗</div>
+    <p style="font-size: 1.1rem; font-weight: 700; color: #1a7a5a;">NutriTrack</p>
+    <p style="color: #888; font-size: 0.85rem;">Documentation rédigée en Juin 2026 · Version 1.0 RC</p>
+    <p style="color: #aaa; font-size: 0.8rem; margin-top: 6px;">Développé par Raoul dans le cadre d'un stage L3 en développement mobile</p>
+  </div>
+
+</section>
+
+</div><!-- .page -->
+</body>
+</html>

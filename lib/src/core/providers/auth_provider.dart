@@ -2,8 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_model.dart';
+import '../services/notification_service.dart';
 import '../services/nutrition_service.dart';
 
 enum AuthStatus { unknown, authenticated, unauthenticated }
@@ -321,6 +323,9 @@ class AuthProvider extends ChangeNotifier {
   // ── Logout ────────────────────────────────────────────────────────────────
 
   Future<void> logout() async {
+    await NotificationService.cancelAll();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('meal_notifications_enabled');
     await GoogleSignIn().signOut();
     await _auth.signOut();
     _user   = null;
