@@ -8,9 +8,9 @@ import '../../core/models/meal_model.dart';
 import '../../core/theme.dart';
 
 class HealthRiskCard extends StatefulWidget {
-  final DaySummary today;
+  final List<DaySummary> summaries;
 
-  const HealthRiskCard({super.key, required this.today});
+  const HealthRiskCard({super.key, required this.summaries});
 
   @override
   State<HealthRiskCard> createState() => _HealthRiskCardState();
@@ -22,7 +22,12 @@ class _HealthRiskCardState extends State<HealthRiskCard> {
 
   @override
   Widget build(BuildContext context) {
-    final risks = HealthRiskService.analyze(widget.today);
+    final assessment = HealthRiskService.analyzeBehavior(widget.summaries);
+    if (!assessment.hasEnoughData) {
+      return _PendingBehaviorCard(assessment: assessment);
+    }
+
+    final risks = assessment.risks;
     final overall = HealthRiskService.overallLevel(risks);
 
     // Envoie les risques graves/modérés dans l'inbox (une fois par jour)
@@ -39,9 +44,6 @@ class _HealthRiskCardState extends State<HealthRiskCard> {
         });
       }
     }
-
-    // N'affiche rien si aucun risque et que l'utilisateur n'a pas mangé
-    if (widget.today.totalCalories < 50) return const SizedBox.shrink();
 
     final (headerColor, bgColor, icon, label) = _levelStyle(overall);
 
@@ -93,7 +95,7 @@ class _HealthRiskCardState extends State<HealthRiskCard> {
                         const SizedBox(height: 2),
                         Text(
                           risks.isEmpty
-                              ? 'Aucun risque détecté aujourd\'hui'
+                              ? 'Aucun risque détecté sur vos habitudes récentes'
                               : label,
                           style: TextStyle(
                             color: headerColor,
@@ -195,9 +197,91 @@ class _HealthRiskCardState extends State<HealthRiskCard> {
           AppColors.primary,
           AppColors.primary.withValues(alpha: 0.12),
           Icons.verified_outlined,
-          'Alimentation équilibrée aujourd\'hui',
+          'Habitudes récentes équilibrées',
         );
     }
+  }
+}
+
+class _PendingBehaviorCard extends StatelessWidget {
+  final HealthRiskAssessment assessment;
+
+  const _PendingBehaviorCard({required this.assessment});
+
+  @override
+  Widget build(BuildContext context) {
+    final missingDays =
+        (HealthRiskService.minBehaviorDays - assessment.activeDays).clamp(0, 99);
+    final missingMeals =
+        (HealthRiskService.minBehaviorMeals - assessment.mealCount).clamp(0, 99);
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.of(context).surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.of(context).divider),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(
+              Icons.analytics_outlined,
+              color: AppColors.primary,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Analyse de santé en cours',
+                  style: TextStyle(
+                    color: AppColors.of(context).textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Les alertes potentielles apparaîtront après au moins '
+                  '${HealthRiskService.minBehaviorDays} jours actifs et '
+                  '${HealthRiskService.minBehaviorMeals} repas enregistrés.',
+                  style: TextStyle(
+                    color: AppColors.of(context).textSecondary,
+                    fontSize: 12,
+                    height: 1.5,
+                  ),
+                ),
+                if (missingDays > 0 || missingMeals > 0) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Encore $missingDays jour(s) actif(s) et $missingMeals repas à observer.',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    )
+        .animate()
+        .fade(duration: 400.ms)
+        .slideY(begin: 0.08, end: 0);
   }
 }
 
@@ -339,7 +423,7 @@ class _GoodHealthBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Excellente journée nutritionnelle !',
+                    'Habitudes nutritionnelles rassurantes',
                     style: TextStyle(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
@@ -348,7 +432,7 @@ class _GoodHealthBanner extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Vos apports sont bien équilibrés. Continuez ainsi pour préserver votre santé.',
+                    'Vos apports récents sont bien équilibrés. Continuez ainsi pour préserver votre santé.',
                     style: TextStyle(
                       color: AppColors.of(context).textSecondary,
                       fontSize: 12,

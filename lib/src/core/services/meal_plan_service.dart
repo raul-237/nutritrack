@@ -305,7 +305,10 @@ class MealPlanService {
           defaultTime: const TimeOfDay(hour: 7, minute: 0),
           calorieTarget: breakfast,
           tip: l.breakfastTip(goal),
-          options: _breakfastOptions(goal, breakfast),
+          options: _fitOptionsToTarget(
+            _breakfastOptions(goal, breakfast),
+            breakfast,
+          ),
         ),
         MealSlot(
           id: 'morning_snack',
@@ -314,7 +317,7 @@ class MealPlanService {
           defaultTime: const TimeOfDay(hour: 10, minute: 0),
           calorieTarget: snack,
           tip: l.morningSnackTip,
-          options: _snackOptions(goal, l),
+          options: _fitOptionsToTarget(_snackOptions(goal, l), snack),
         ),
         MealSlot(
           id: 'lunch',
@@ -323,7 +326,7 @@ class MealPlanService {
           defaultTime: const TimeOfDay(hour: 13, minute: 0),
           calorieTarget: lunch,
           tip: l.lunchTip(goal),
-          options: _lunchOptions(goal, lunch),
+          options: _fitOptionsToTarget(_lunchOptions(goal, lunch), lunch),
         ),
         MealSlot(
           id: 'afternoon_snack',
@@ -332,7 +335,7 @@ class MealPlanService {
           defaultTime: const TimeOfDay(hour: 16, minute: 30),
           calorieTarget: snack,
           tip: l.afternoonSnackTip,
-          options: _snackOptions(goal, l),
+          options: _fitOptionsToTarget(_snackOptions(goal, l), snack),
         ),
         MealSlot(
           id: 'dinner',
@@ -341,13 +344,45 @@ class MealPlanService {
           defaultTime: const TimeOfDay(hour: 19, minute: 30),
           calorieTarget: dinner,
           tip: l.dinnerTip(goal),
-          options: _dinnerOptions(goal, dinner),
+          options: _fitOptionsToTarget(_dinnerOptions(goal, dinner), dinner),
         ),
       ],
     );
   }
 
   // ── Breakfast options ──────────────────────────────────────────────────────
+
+  /// Adjust suggested portions so each option stays close to the slot target.
+  static List<MealOption> _fitOptionsToTarget(
+    List<MealOption> options,
+    int target,
+  ) {
+    if (target <= 0) return options;
+    return options.map((option) => _scaleOption(option, target)).toList();
+  }
+
+  static MealOption _scaleOption(MealOption option, int target) {
+    final sourceCalories = option.totalKcal > 0
+        ? option.totalKcal
+        : option.items.fold<int>(0, (sum, item) => sum + item.approxKcal);
+    if (sourceCalories <= 0) return option;
+
+    final factor = target / sourceCalories;
+    final scaledItems = option.items.map((item) {
+      if (item.approxKcal <= 0) return item;
+      final quantity =
+          (item.quantityG * factor).round().clamp(1, 999).toInt();
+      final kcal = (item.approxKcal * factor).round().clamp(1, 9999).toInt();
+      return FoodItem(item.name, quantity, kcal);
+    }).toList();
+
+    final total = scaledItems.fold<int>(0, (sum, item) => sum + item.approxKcal);
+    return MealOption(
+      title: option.title,
+      items: scaledItems,
+      totalKcal: total > 0 ? total : target,
+    );
+  }
 
   static List<MealOption> _breakfastOptions(String goal, int target) {
     switch (goal) {

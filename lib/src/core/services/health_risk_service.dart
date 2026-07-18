@@ -16,7 +16,94 @@ class HealthRisk {
   });
 }
 
+class HealthRiskAssessment {
+  final List<HealthRisk> risks;
+  final int activeDays;
+  final int mealCount;
+  final bool hasEnoughData;
+
+  const HealthRiskAssessment({
+    required this.risks,
+    required this.activeDays,
+    required this.mealCount,
+    required this.hasEnoughData,
+  });
+}
+
 class HealthRiskService {
+  static const int minBehaviorDays = 3;
+  static const int minBehaviorMeals = 6;
+
+  /// Analyse le comportement alimentaire recent plutot qu'un repas isole.
+  static HealthRiskAssessment analyzeBehavior(List<DaySummary> summaries) {
+    final activeDays = summaries
+        .where((s) => s.mealCount > 0 && s.totalCalories >= 400)
+        .toList();
+    final mealCount =
+        activeDays.fold<int>(0, (sum, day) => sum + day.mealCount);
+
+    final hasEnoughData = activeDays.length >= minBehaviorDays &&
+        mealCount >= minBehaviorMeals;
+
+    if (!hasEnoughData) {
+      return HealthRiskAssessment(
+        risks: const [],
+        activeDays: activeDays.length,
+        mealCount: mealCount,
+        hasEnoughData: false,
+      );
+    }
+
+    final behaviorSummary = _averageSummary(activeDays, mealCount);
+    final risks = analyze(behaviorSummary)
+        .map((risk) => HealthRisk(
+              disease: risk.disease,
+              reason:
+                  'Moyenne sur ${activeDays.length} jours actifs : ${risk.reason}',
+              recommendation: risk.recommendation,
+              level: risk.level,
+            ))
+        .toList();
+
+    return HealthRiskAssessment(
+      risks: risks,
+      activeDays: activeDays.length,
+      mealCount: mealCount,
+      hasEnoughData: true,
+    );
+  }
+
+  static DaySummary _averageSummary(
+    List<DaySummary> activeDays,
+    int mealCount,
+  ) {
+    final days = activeDays.length;
+    final totalCalories =
+        activeDays.fold<double>(0, (sum, d) => sum + d.totalCalories) / days;
+    final totalProteins =
+        activeDays.fold<double>(0, (sum, d) => sum + d.totalProteins) / days;
+    final totalCarbs =
+        activeDays.fold<double>(0, (sum, d) => sum + d.totalCarbs) / days;
+    final totalFats =
+        activeDays.fold<double>(0, (sum, d) => sum + d.totalFats) / days;
+    final targetCalories =
+        activeDays.fold<double>(0, (sum, d) => sum + d.targetCalories) / days;
+    final progressPct = targetCalories > 0
+        ? (totalCalories / targetCalories * 100).clamp(0, 100).toDouble()
+        : 0.0;
+
+    return DaySummary(
+      date: 'behavior',
+      totalCalories: totalCalories,
+      totalProteins: totalProteins,
+      totalCarbs: totalCarbs,
+      totalFats: totalFats,
+      targetCalories: targetCalories,
+      progressPct: progressPct,
+      mealCount: mealCount,
+    );
+  }
+
   /// Analyses la journée nutritionnelle et retourne la liste des risques
   /// sanitaires détectés, triés du plus grave au moins grave.
   static List<HealthRisk> analyze(DaySummary summary) {

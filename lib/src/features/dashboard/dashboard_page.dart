@@ -8,6 +8,7 @@ import '../../core/constants.dart';
 import '../../core/l10n/tr.dart';
 import '../../core/theme.dart';
 import '../../core/providers/auth_provider.dart';
+import '../../core/providers/journal_provider.dart';
 import '../../core/providers/nutrition_provider.dart';
 import '../../core/models/meal_model.dart';
 import '../meals/meal_card.dart';
@@ -28,6 +29,7 @@ class _DashboardPageState extends State<DashboardPage> {
     // Any subsequent save or delete updates the dashboard automatically.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<NutritionProvider>().loadToday();
+      context.read<JournalProvider>().loadWeekly();
     });
   }
 
@@ -35,15 +37,22 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final nutrition = context.watch<NutritionProvider>();
+    final journal = context.watch<JournalProvider>();
     final user = auth.user;
     final today = nutrition.todaySummary;
     final target = user?.dailyCalories ?? 2000;
+    final behaviorSummaries = _behaviorSummaries(journal.weeklyData, today);
 
     return Scaffold(
       backgroundColor: AppColors.of(context).background,
       body: RefreshIndicator(
         color: AppColors.primary,
-        onRefresh: () => nutrition.loadToday(),
+        onRefresh: () async {
+          await Future.wait([
+            nutrition.loadToday(),
+            journal.loadWeekly(),
+          ]);
+        },
         child: CustomScrollView(
           slivers: [
             // ── Gradient AppBar ───────────────────────────────────────────
@@ -168,9 +177,9 @@ class _DashboardPageState extends State<DashboardPage> {
               ),
 
               // ── Health risk analysis card ─────────────────────────────────
-              if (today != null)
+              if (behaviorSummaries.any((day) => day.mealCount > 0))
                 SliverToBoxAdapter(
-                  child: HealthRiskCard(today: today)
+                  child: HealthRiskCard(summaries: behaviorSummaries)
                       .animate(delay: 150.ms)
                       .fade(duration: 500.ms)
                       .slideY(begin: 0.1, end: 0),
@@ -267,6 +276,24 @@ class _DashboardPageState extends State<DashboardPage> {
       'Dimanche',
     ];
     return '${days[now.weekday - 1]} ${now.day} ${months[now.month - 1]}';
+  }
+
+  List<DaySummary> _behaviorSummaries(
+    List<DaySummary> weekly,
+    DaySummary? today,
+  ) {
+    if (today == null) return weekly;
+    var replacedToday = false;
+    final merged = weekly.map((day) {
+      if (day.date == today.date) {
+        replacedToday = true;
+        return today;
+      }
+      return day;
+    }).toList();
+
+    if (!replacedToday) merged.add(today);
+    return merged;
   }
 }
 
